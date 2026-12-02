@@ -1,0 +1,2662 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MARKET RUSH – Fresh Tea Business Simulation</title>
+  <style>
+    :root {
+      --green-main: #2e8b57;
+      --green-dark: #1f633d;
+      --green-soft: #d9f2e3;
+      --cream-bg: #fffdf7;
+      --cream-card: #fff8ea;
+      --peach: #ffd8be;
+      --orange-soft: #ff9f43;
+      --orange-deep: #e67e22;
+      --brown-detail: #5c3a21;
+      --brown-light: #8d5b36;
+      --text-dark: #2c241e;
+      --text-muted: #6e5d50;
+      --danger: #d9534f;
+      --danger-soft: #fdeaea;
+      --info: #2563eb;
+      --info-soft: #e0ecff;
+      --border-soft: #ecdcc4;
+      --shadow-card: 0 8px 24px rgba(92, 58, 33, 0.08);
+      --shadow-btn: 0 4px 0 rgba(92, 58, 33, 0.22);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      width: 100%;
+      min-height: 100%;
+      font-family: "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--cream-bg);
+      color: var(--text-dark);
+      line-height: 1.5;
+      overflow-x: hidden;
+    }
+
+    body {
+      background-image:
+        radial-gradient(circle at 12% 15%, rgba(255, 216, 190, 0.45) 0%, transparent 32%),
+        radial-gradient(circle at 88% 12%, rgba(217, 242, 227, 0.65) 0%, transparent 35%),
+        radial-gradient(circle at 50% 95%, rgba(255, 159, 67, 0.14) 0%, transparent 40%);
+      padding: 16px;
+    }
+
+    .app-container {
+      max-width: 1040px;
+      margin: 0 auto;
+      width: 100%;
+    }
+
+    /* Top HUD / Status Bar */
+    .top-hud {
+      display: none;
+      background: #ffffff;
+      border: 2px solid var(--border-soft);
+      border-radius: 20px;
+      padding: 12px 18px;
+      margin-bottom: 18px;
+      box-shadow: var(--shadow-card);
+      gap: 12px;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .top-hud.active {
+      display: flex;
+    }
+
+    .hud-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      color: var(--green-main);
+      font-size: 1rem;
+    }
+
+    .hud-stats {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .hud-pill {
+      background: var(--cream-card);
+      border: 1.5px solid var(--border-soft);
+      border-radius: 999px;
+      padding: 6px 14px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--brown-detail);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .hud-pill.green {
+      background: var(--green-soft);
+      border-color: #a8dec0;
+      color: var(--green-dark);
+    }
+
+    .hud-pill.peach {
+      background: var(--peach);
+      border-color: #f4be9a;
+      color: var(--brown-detail);
+    }
+
+    /* Screen Transitions */
+    .screen {
+      display: none;
+      animation: fadeSlideIn 0.35s ease;
+    }
+
+    .screen.active {
+      display: block;
+    }
+
+    @keyframes fadeSlideIn {
+      from {
+        opacity: 0;
+        transform: translateY(12px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* Cards & Panels */
+    .card {
+      background: #ffffff;
+      border: 2px solid var(--border-soft);
+      border-radius: 24px;
+      padding: 24px;
+      box-shadow: var(--shadow-card);
+      margin-bottom: 18px;
+    }
+
+    .card-cream {
+      background: var(--cream-card);
+    }
+
+    .card-peach {
+      background: #fff3ea;
+      border-color: #f6c8a8;
+    }
+
+    .card-green {
+      background: #f2fbf6;
+      border-color: #bce6ce;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      border: none;
+      border-radius: 16px;
+      padding: 12px 20px;
+      font-size: 0.98rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.12s ease, filter 0.15s ease, box-shadow 0.12s ease;
+      box-shadow: var(--shadow-btn);
+      text-decoration: none;
+    }
+
+    .btn:hover:not(:disabled) {
+      filter: brightness(1.03);
+      transform: translateY(-1px);
+    }
+
+    .btn:active:not(:disabled) {
+      transform: translateY(3px);
+      box-shadow: 0 1px 0 rgba(92, 58, 33, 0.22);
+    }
+
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+      box-shadow: none;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #34a065, var(--green-main));
+      color: #ffffff;
+    }
+
+    .btn-orange {
+      background: linear-gradient(135deg, var(--orange-soft), var(--orange-deep));
+      color: #ffffff;
+    }
+
+    .btn-secondary {
+      background: #ffffff;
+      color: var(--brown-detail);
+      border: 2px solid var(--border-soft);
+    }
+
+    .btn-sm {
+      padding: 7px 13px;
+      font-size: 0.88rem;
+      border-radius: 12px;
+    }
+
+    /* Main Menu */
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 24px;
+      align-items: center;
+    }
+
+    .badge-tag {
+      display: inline-block;
+      background: var(--green-soft);
+      color: var(--green-dark);
+      font-weight: 800;
+      font-size: 0.82rem;
+      padding: 6px 14px;
+      border-radius: 999px;
+      margin-bottom: 12px;
+      border: 1px solid #b3e2c7;
+    }
+
+    .game-title {
+      font-size: clamp(2.1rem, 4.5vw, 3.1rem);
+      font-weight: 900;
+      color: var(--green-main);
+      letter-spacing: -0.5px;
+      line-height: 1.1;
+    }
+
+    .game-subtitle {
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: var(--orange-deep);
+      margin-top: 6px;
+      margin-bottom: 14px;
+    }
+
+    .speech-bubble {
+      background: var(--cream-card);
+      border: 2px solid var(--peach);
+      border-radius: 20px;
+      padding: 14px 18px;
+      font-weight: 600;
+      color: var(--brown-detail);
+      margin-bottom: 18px;
+      position: relative;
+    }
+
+    .menu-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .visual-stage {
+      background: linear-gradient(180deg, #e8f8ef 0%, #fff6e8 100%);
+      border: 2px solid var(--border-soft);
+      border-radius: 24px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+    }
+
+    /* Story Modal / Intro Banner inside Start Flow */
+    .story-box {
+      background: linear-gradient(135deg, #fff9ee, #e9f9f0);
+      border: 2px solid #9ad9b6;
+      border-radius: 22px;
+      padding: 20px;
+      margin-top: 18px;
+    }
+
+    /* Purchasing Grid */
+    .section-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .section-title {
+      font-size: 1.5rem;
+      font-weight: 800;
+      color: var(--brown-detail);
+    }
+
+    .challenge-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .challenge-item {
+      border-radius: 16px;
+      padding: 12px 14px;
+      font-size: 0.88rem;
+      border: 1.5px solid var(--border-soft);
+      background: var(--cream-card);
+    }
+
+    .challenge-item.active-effect {
+      background: #fff2e2;
+      border-color: var(--orange-soft);
+    }
+
+    .materials-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 16px;
+      margin-bottom: 18px;
+    }
+
+    .material-card {
+      background: #ffffff;
+      border: 2px solid var(--border-soft);
+      border-radius: 20px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .material-top {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .material-icon {
+      width: 48px;
+      height: 48px;
+      border-radius: 14px;
+      background: var(--cream-card);
+      border: 1.5px solid var(--border-soft);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.5rem;
+      flex-shrink: 0;
+    }
+
+    .qty-controls {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: var(--cream-card);
+      padding: 8px 12px;
+      border-radius: 14px;
+      border: 1.5px solid var(--border-soft);
+    }
+
+    .qty-value {
+      font-size: 1.05rem;
+      font-weight: 800;
+      min-width: 72px;
+      text-align: center;
+    }
+
+    .summary-strip {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .summary-box {
+      background: var(--cream-card);
+      border: 1.5px solid var(--border-soft);
+      border-radius: 16px;
+      padding: 12px 14px;
+    }
+
+    .summary-label {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .summary-val {
+      font-size: 1.15rem;
+      font-weight: 800;
+      color: var(--brown-detail);
+      margin-top: 2px;
+    }
+
+    /* Production Screen */
+    .production-grid {
+      display: grid;
+      grid-template-columns: 0.9fr 1.1fr;
+      gap: 20px;
+      align-items: start;
+    }
+
+    .slider-box {
+      background: var(--cream-card);
+      border: 2px solid var(--border-soft);
+      border-radius: 18px;
+      padding: 16px;
+      margin: 14px 0;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--green-main);
+      height: 8px;
+      cursor: pointer;
+      margin: 10px 0;
+    }
+
+    .quick-prod-btns {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .prod-anim-banner {
+      display: none;
+      background: var(--green-soft);
+      border: 2px solid var(--green-main);
+      color: var(--green-dark);
+      padding: 14px 16px;
+      border-radius: 16px;
+      font-weight: 700;
+      margin-top: 14px;
+      animation: pulsePop 0.4s ease;
+    }
+
+    .prod-anim-banner.show {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    @keyframes pulsePop {
+      0% { transform: scale(0.96); }
+      60% { transform: scale(1.02); }
+      100% { transform: scale(1); }
+    }
+
+    /* Sales Screen */
+    .progress-wrap {
+      margin-bottom: 16px;
+    }
+
+    .progress-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--brown-detail);
+      margin-bottom: 6px;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 14px;
+      background: #efe3d2;
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1.5px solid var(--border-soft);
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--orange-soft), var(--green-main));
+      transition: width 0.35s ease;
+    }
+
+    .sales-stage {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 20px;
+      align-items: start;
+    }
+
+    .customer-header {
+      display: flex;
+      gap: 14px;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+
+    .customer-meta-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 10px 0 14px;
+    }
+
+    .meta-chip {
+      background: var(--cream-card);
+      border: 1.5px solid var(--border-soft);
+      border-radius: 12px;
+      padding: 6px 12px;
+      font-size: 0.86rem;
+      font-weight: 700;
+    }
+
+    .choices-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .choice-btn {
+      width: 100%;
+      text-align: left;
+      background: #ffffff;
+      border: 2px solid var(--border-soft);
+      border-radius: 16px;
+      padding: 13px 16px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--text-dark);
+      cursor: pointer;
+      transition: all 0.15s ease;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .choice-btn:hover:not(:disabled) {
+      border-color: var(--green-main);
+      background: #f3fbf7;
+      transform: translateX(3px);
+    }
+
+    .choice-btn:disabled {
+      opacity: 0.75;
+      cursor: default;
+    }
+
+    .choice-btn.selected-choice {
+      border-color: var(--green-main);
+      background: var(--green-soft);
+    }
+
+    .feedback-box {
+      display: none;
+      margin-top: 16px;
+      border-radius: 18px;
+      padding: 16px;
+      border: 2px solid var(--border-soft);
+      background: var(--cream-card);
+    }
+
+    .feedback-box.show {
+      display: block;
+      animation: fadeSlideIn 0.25s ease;
+    }
+
+    .feedback-box.success {
+      background: #eefaf3;
+      border-color: #79cfa0;
+    }
+
+    .feedback-box.fail {
+      background: var(--danger-soft);
+      border-color: #e5989b;
+    }
+
+    /* Report Screen */
+    .status-banner {
+      border-radius: 20px;
+      padding: 18px 20px;
+      margin-bottom: 18px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .status-high-profit {
+      background: linear-gradient(135deg, #d7f5e3, #b5ebd0);
+      border: 2px solid var(--green-main);
+      color: var(--green-dark);
+    }
+
+    .status-profit {
+      background: #e6f7ed;
+      border: 2px solid #4ca674;
+      color: var(--green-dark);
+    }
+
+    .status-break-even {
+      background: #fff4df;
+      border: 2px solid var(--orange-soft);
+      color: var(--brown-detail);
+    }
+
+    .status-loss {
+      background: var(--danger-soft);
+      border: 2px solid var(--danger);
+      color: #8f2421;
+    }
+
+    .report-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: 16px;
+    }
+
+    .report-table th,
+    .report-table td {
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border-soft);
+      text-align: left;
+      font-size: 0.93rem;
+    }
+
+    .report-table td:last-child,
+    .report-table th:last-child {
+      text-align: right;
+      font-weight: 700;
+    }
+
+    .chart-box {
+      background: var(--cream-card);
+      border: 2px solid var(--border-soft);
+      border-radius: 18px;
+      padding: 16px;
+      margin-bottom: 16px;
+    }
+
+    .bar-row {
+      margin-bottom: 12px;
+    }
+
+    .bar-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.88rem;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .bar-bg {
+      width: 100%;
+      height: 18px;
+      background: #eadbc6;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .bar-fill-rev {
+      height: 100%;
+      background: var(--green-main);
+      transition: width 0.5s ease;
+    }
+
+    .bar-fill-cost {
+      height: 100%;
+      background: var(--orange-deep);
+      transition: width 0.5s ease;
+    }
+
+    /* Toast Notification */
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: var(--brown-detail);
+      color: #ffffff;
+      padding: 12px 18px;
+      border-radius: 14px;
+      font-weight: 700;
+      font-size: 0.9rem;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
+      z-index: 9999;
+      opacity: 0;
+      transform: translateY(12px);
+      transition: all 0.25s ease;
+      pointer-events: none;
+      max-width: 360px;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .toast.error {
+      background: var(--danger);
+    }
+
+    .toast.success {
+      background: var(--green-main);
+    }
+
+    /* Modal for Embed Google Sites & Printable Summary */
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(44, 36, 30, 0.55);
+      z-index: 9000;
+      padding: 16px;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-card {
+      background: #ffffff;
+      border: 2px solid var(--border-soft);
+      border-radius: 22px;
+      max-width: 680px;
+      width: 100%;
+      max-height: 88vh;
+      overflow-y: auto;
+      padding: 22px;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.22);
+    }
+
+    textarea.code-area {
+      width: 100%;
+      min-height: 160px;
+      font-family: Consolas, Monaco, monospace;
+      font-size: 0.8rem;
+      padding: 10px;
+      border-radius: 12px;
+      border: 1.5px solid var(--border-soft);
+      background: #faf6ef;
+      margin: 10px 0;
+    }
+
+    @media (max-width: 780px) {
+      .hero-grid,
+      .production-grid,
+      .sales-stage {
+        grid-template-columns: 1fr;
+      }
+
+      .card {
+        padding: 18px;
+      }
+    }
+
+    @media print {
+      body {
+        background: #ffffff;
+        padding: 0;
+      }
+      .top-hud,
+      .no-print,
+      .toast,
+      .modal-backdrop {
+        display: none !important;
+      }
+      .card {
+        box-shadow: none;
+        border: 1px solid #ccc;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-container">
+    <!-- Top Persistent HUD -->
+    <div id="topHud" class="top-hud no-print">
+      <div class="hud-brand">
+        <span>🧋 MARKET RUSH</span>
+      </div>
+      <div class="hud-stats">
+        <div class="hud-pill green" id="hudCash">Modal Kas: Rp1.000.000</div>
+        <div class="hud-pill peach" id="hudStock">Stok Fresh Tea: 0 Gelas</div>
+        <div class="hud-pill" id="hudRevenue">Omzet: Rp0</div>
+        <button class="btn btn-secondary btn-sm" onclick="goToMainMenu()">Menu Utama</button>
+      </div>
+    </div>
+
+    <!-- 1. MAIN MENU SCREEN -->
+    <section id="screen-menu" class="screen active">
+      <div class="card">
+        <div class="hero-grid">
+          <div>
+            <span class="badge-tag">SIMULASI BISNIS EKONOMI SMA KELAS XI</span>
+            <h1 class="game-title">MARKET RUSH</h1>
+            <div class="game-subtitle">Fresh Tea Business Simulation</div>
+
+            <div class="speech-bubble" id="ownerGreeting">
+              "Welcome to Fresh Tea! Siap membangun bisnis minumanmu sendiri?"
+            </div>
+
+            <div class="menu-actions">
+              <button class="btn btn-primary" onclick="startNewGame()">▶ START GAME</button>
+              <button class="btn btn-orange" onclick="showScreen('screen-howto')">📖 HOW TO PLAY</button>
+              <button class="btn btn-secondary" onclick="showScreen('screen-about')">ℹ ABOUT GAME</button>
+              <button class="btn btn-secondary" onclick="openEmbedModal()">🌐 GOOGLE SITES</button>
+            </div>
+
+            <div id="storyIntroBox" class="story-box" style="display:none;">
+              <h3 style="color:var(--green-dark); margin-bottom:8px;">✨ Cerita Pembuka Usaha</h3>
+              <p style="margin-bottom:12px;">
+                "Selamat datang di MARKET RUSH! Kamu baru saja membuka usaha minuman Fresh Tea. Sebagai pemilik usaha, kamu memiliki modal awal sebesar <strong>Rp1.000.000</strong>. Tugasmu adalah mengelola bisnis dengan baik, mulai dari membeli bahan baku, memproduksi minuman, menentukan harga jual, hingga melayani pelanggan. Apakah kamu mampu membuat Fresh Tea menjadi usaha yang menguntungkan?"
+              </p>
+              <div style="display:flex; flex-wrap:wrap; gap:10px; align-items:center; justify-content:space-between;">
+                <span class="hud-pill green">Modal Awal: Rp1.000.000</span>
+                <button class="btn btn-primary" onclick="enterPurchasing()">Lanjut ke Pembelian Bahan →</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="visual-stage">
+            <div id="menuOwnerAvatar"></div>
+            <div id="menuShopIllustration" style="width:100%;"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. HOW TO PLAY SCREEN -->
+    <section id="screen-howto" class="screen">
+      <div class="card">
+        <div class="section-header">
+          <h2 class="section-title">📖 Cara Bermain MARKET RUSH</h2>
+          <button class="btn btn-secondary" onclick="goToMainMenu()">← Kembali ke Menu Utama</button>
+        </div>
+        <div class="challenge-grid">
+          <div class="challenge-item">
+            <strong>1. Modal Awal Rp1.000.000</strong><br />
+            Kamu berperan sebagai pemilik toko Fresh Tea dengan modal kas awal Rp1.000.000.
+          </div>
+          <div class="challenge-item">
+            <strong>2. Pembelian Bahan Baku</strong><br />
+            Beli daun teh, gula, susu, es batu, serta gelas & sedotan. Satu paket tiap bahan mendukung maksimal 20 gelas.
+          </div>
+          <div class="challenge-item">
+            <strong>3. Proses Produksi</strong><br />
+            Tentukan jumlah gelas yang diproduksi sesuai kapasitas bahan dan biaya operasional Rp500/gelas.
+          </div>
+          <div class="challenge-item">
+            <strong>4. Layani 15 Pelanggan</strong><br />
+            Setiap pelanggan memiliki kebutuhan, anggaran, dan tantangan berbeda. Keputusanmu memengaruhi penjualan dan stok!
+          </div>
+          <div class="challenge-item">
+            <strong>5. Laporan Hasil Usaha</strong><br />
+            Evaluasi total biaya, pendapatan, laba/rugi, margin keuntungan, dan strategi bisnis di akhir permainan.
+          </div>
+        </div>
+        <div style="margin-top:14px; display:flex; gap:10px; flex-wrap:wrap;">
+          <button class="btn btn-primary" onclick="startNewGame()">Mulai Simulasi Sekarang →</button>
+          <button class="btn btn-secondary" onclick="goToMainMenu()">Kembali ke Menu Utama</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. ABOUT GAME SCREEN -->
+    <section id="screen-about" class="screen">
+      <div class="card">
+        <div class="section-header">
+          <h2 class="section-title">ℹ Tentang MARKET RUSH</h2>
+          <button class="btn btn-secondary" onclick="goToMainMenu()">← Kembali ke Menu Utama</button>
+        </div>
+        <p style="margin-bottom:12px;">
+          <strong>MARKET RUSH – Fresh Tea Business Simulation</strong> adalah game simulasi bisnis 2D interaktif untuk pembelajaran ekonomi dan kewirausahaan siswa SMA kelas XI.
+        </p>
+        <p style="margin-bottom:12px;">
+          Pemain berlatih mengelola modal, menghitung kapasitas produksi berdasarkan bahan pembatas (*bottleneck*), menyikapi persaingan harga dan promosi, mengatur persediaan, serta membaca laporan laba/rugi sederhana.
+        </p>
+        <div class="card-cream" style="padding:14px; border-radius:16px; border:1.5px solid var(--border-soft);">
+          <strong>Catatan Akuntansi Sederhana:</strong> Modal awal merupakan sumber pendanaan awal (bukan komponen biaya tambahan), sedangkan seluruh pembelian bahan baku dihitung sebagai biaya periode dengan catatan sisa bahan tetap memiliki nilai ekonomi untuk periode berikutnya.
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. PURCHASING SCREEN -->
+    <section id="screen-purchasing" class="screen">
+      <div class="card">
+        <div class="section-header">
+          <div>
+            <span class="badge-tag">TAHAP 1 • PEMBELIAN BAHAN BAKU</span>
+            <h2 class="section-title">Toko Pemasok Bahan Baku Fresh Tea</h2>
+          </div>
+          <div id="purchasingOwnerMini"></div>
+        </div>
+
+        <!-- Tantangan & Informasi Pasar -->
+        <div class="challenge-grid">
+          <div class="challenge-item active-effect">
+            <strong>⚠ Tantangan Harga Gula (+20%):</strong> Pasokan gula menipis sehingga harga per paket naik 20% dari Rp36.000 menjadi <strong>Rp43.200</strong>.
+          </div>
+          <div class="challenge-item active-effect">
+            <strong>🏷 Promo Grosir Pemasok:</strong> Beli minimal <strong>5 paket</strong> Daun Teh atau Susu untuk mendapatkan <strong>diskon 10%</strong> pada item tersebut!
+          </div>
+          <div class="challenge-item">
+            <strong>💡 Info Cuaca & Permintaan:</strong> Cuaca panas diprediksi meningkatkan minat pembeli minuman dingin hari ini.
+          </div>
+          <div class="challenge-item">
+            <strong>🎯 Prioritas Modal:</strong> Modal terbatas Rp1.000.000. Kapasitas produksi ditentukan oleh bahan paling sedikit!
+          </div>
+        </div>
+
+        <div class="summary-strip">
+          <div class="summary-box">
+            <div class="summary-label">Modal Awal</div>
+            <div class="summary-val">Rp1.000.000</div>
+          </div>
+          <div class="summary-box">
+            <div class="summary-label">Total Belanja Bahan</div>
+            <div class="summary-val" id="purchaseTotalDisplay">Rp0</div>
+          </div>
+          <div class="summary-box">
+            <div class="summary-label">Sisa Kas / Modal</div>
+            <div class="summary-val" id="purchaseRemainingDisplay" style="color:var(--green-main);">Rp1.000.000</div>
+          </div>
+          <div class="summary-box">
+            <div class="summary-label">Kapasitas Produksi Maks.</div>
+            <div class="summary-val" id="purchaseCapacityDisplay">0 Gelas</div>
+          </div>
+        </div>
+
+        <div id="materialsContainer" class="materials-grid"></div>
+
+        <div id="purchaseConsequenceNote" class="card-cream" style="padding:12px 16px; border-radius:14px; border:1.5px solid var(--border-soft); margin-bottom:16px; font-size:0.9rem;">
+          Pilih jumlah paket bahan baku sesuai rencana produksi Anda. Setiap 1 paket = maksimal 20 gelas.
+        </div>
+
+        <div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:12px;">
+          <button class="btn btn-secondary" onclick="goToMainMenu()">← Menu Utama</button>
+          <button class="btn btn-primary" onclick="confirmPurchasingAndGoProduction()">LANJUT KE PRODUKSI →</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. PRODUCTION SCREEN -->
+    <section id="screen-production" class="screen">
+      <div class="card">
+        <div class="section-header">
+          <div>
+            <span class="badge-tag">TAHAP 2 • PROSES PRODUKSI</span>
+            <h2 class="section-title">Dapur Produksi Fresh Tea</h2>
+          </div>
+          <button class="btn btn-secondary btn-sm" onclick="showScreen('screen-purchasing')">← Ubah Pembelian Bahan</button>
+        </div>
+
+        <div class="production-grid">
+          <div class="visual-stage">
+            <div id="productionOwnerAvatar"></div>
+            <div style="width:100%; background:#fff; border:1.5px solid var(--border-soft); border-radius:16px; padding:12px; font-size:0.88rem;">
+              <div style="font-weight:800; color:var(--green-dark); margin-bottom:6px;">📦 Persediaan Paket Bahan Saat Ini:</div>
+              <div id="stockBreakdownList" style="display:grid; grid-template-columns:1fr 1fr; gap:6px;"></div>
+              <div style="margin-top:8px; font-size:0.8rem; color:var(--text-muted);">
+                1 gelas = 1 bagian teh + gula + susu + es + gelas/sedotan (1 paket = 20 gelas).
+              </div>
+            </div>
+          </div>
+
+          <div>
+            <div class="summary-strip">
+              <div class="summary-box">
+                <div class="summary-label">Modal Awal</div>
+                <div class="summary-val">Rp1.000.000</div>
+              </div>
+              <div class="summary-box">
+                <div class="summary-label">Total Pembelian Bahan</div>
+                <div class="summary-val" id="prodMaterialCostDisplay">Rp0</div>
+              </div>
+              <div class="summary-box">
+                <div class="summary-label">Sisa Kas Sebelum Ops</div>
+                <div class="summary-val" id="prodCashBeforeOpsDisplay">Rp0</div>
+              </div>
+              <div class="summary-box">
+                <div class="summary-label">Kapasitas Maksimal</div>
+                <div class="summary-val" id="prodMaxCapacityDisplay">0 Gelas</div>
+              </div>
+            </div>
+
+            <div class="challenge-item" style="margin-bottom:12px;">
+              <strong>🌡 Situasi Produksi:</strong> Cuaca panas membuat permintaan berpotensi naik, tetapi produksi terlalu banyak berisiko menyisakan stok tak terjual dan menambah biaya operasional (<strong>Rp500/gelas</strong>), sedangkan produksi terlalu sedikit bisa melewatkan peluang omzet.
+            </div>
+
+            <div class="slider-box">
+              <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+                <label for="productionSlider" style="font-weight:800;">Jumlah Gelas yang Akan Diproduksi:</label>
+                <span class="hud-pill green" id="productionTargetBadge">0 Gelas</span>
+              </div>
+
+              <input type="range" id="productionSlider" min="0" max="0" value="0" oninput="onProductionSliderChange(this.value)" />
+
+              <div class="quick-prod-btns" id="quickProdButtons"></div>
+
+              <div style="margin-top:12px; font-size:0.9rem; display:grid; gap:4px;">
+                <div>Biaya Operasional (Rp500 × jumlah produksi): <strong id="prodOpsCostDisplay">Rp0</strong></div>
+                <div>Estimasi Biaya Bahan per Gelas (rata-rata): <strong id="prodUnitMaterialDisplay">Rp0</strong></div>
+                <div>Perkiraan Sisa Kas Setelah Produksi: <strong id="prodCashAfterDisplay">Rp0</strong></div>
+                <div>Perkiraan Sisa Kapasitas Bahan Setelah Produksi: <strong id="prodRemainingCapDisplay">0 Gelas</strong></div>
+              </div>
+            </div>
+
+            <div style="display:flex; flex-wrap:wrap; gap:10px; align-items:center;">
+              <button class="btn btn-orange" id="btnProduce" onclick="executeProduction()">⚙ PRODUCE</button>
+              <button class="btn btn-primary" id="btnStartSales" onclick="startSalesPhase()" disabled>MULAI BERJUALAN →</button>
+            </div>
+
+            <div id="productionBanner" class="prod-anim-banner">
+              <span style="font-size:1.4rem;">🧋</span>
+              <span id="productionBannerText">Fresh Tea siap dijual!</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. SALES SCREEN (15 CUSTOMERS) -->
+    <section id="screen-sales" class="screen">
+      <div class="card">
+        <div class="progress-wrap">
+          <div class="progress-meta">
+            <span id="customerCounterLabel">PELANGGAN 1/15</span>
+            <span id="salesSummaryMini">Berhasil: 0 transaksi | Terjual: 0 gelas | Stok: 0 gelas</span>
+          </div>
+          <div class="progress-track">
+            <div class="progress-fill" id="salesProgressBar"></div>
+          </div>
+        </div>
+
+        <div class="sales-stage">
+          <div>
+            <div class="customer-header">
+              <div id="customerAvatarBox"></div>
+              <div>
+                <span class="badge-tag" id="customerRoleBadge" style="margin-bottom:4px;">Pelanggan</span>
+                <h2 class="section-title" id="customerNameHeading">Nama Pelanggan</h2>
+                <p style="font-size:0.9rem; color:var(--text-muted);" id="customerProfileText">Profil singkat</p>
+              </div>
+            </div>
+
+            <div class="customer-meta-tags">
+              <div class="meta-chip" id="customerQtyChip">Kebutuhan: 1 Gelas</div>
+              <div class="meta-chip" id="customerBudgetChip">Anggaran / Harga: Rp6.000/gelas</div>
+              <div class="meta-chip" id="customerStockChip">Stok Toko: 0 Gelas</div>
+            </div>
+
+            <div class="speech-bubble" id="customerSituationBubble">
+              Situasi pelanggan...
+            </div>
+
+            <div style="font-weight:800; color:var(--brown-detail); margin-bottom:6px;">
+              Pilih Keputusan Bisnis:
+            </div>
+            <div id="customerChoicesContainer" class="choices-list"></div>
+
+            <div id="customerFeedbackBox" class="feedback-box">
+              <div id="feedbackTitle" style="font-weight:800; font-size:1.02rem; margin-bottom:6px;"></div>
+              <p id="feedbackDetail" style="font-size:0.92rem; margin-bottom:8px;"></p>
+              <div id="feedbackStats" style="font-size:0.88rem; font-weight:700; margin-bottom:12px;"></div>
+              <button class="btn btn-primary" id="btnNextCustomer" onclick="handleNextCustomer()">NEXT CUSTOMER →</button>
+            </div>
+          </div>
+
+          <div class="visual-stage">
+            <div style="font-size:0.82rem; font-weight:800; color:var(--green-dark);">PEMILIK TOKO FRESH TEA</div>
+            <div id="salesOwnerAvatar"></div>
+            <div id="salesOwnerSpeech" class="speech-bubble" style="margin-bottom:0; font-size:0.88rem; text-align:center;">
+              "Layani pelanggan dengan cermat dan perhatikan stok serta keuntungan!"
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 7. FINAL BUSINESS REPORT SCREEN -->
+    <section id="screen-report" class="screen">
+      <div class="card">
+        <div class="section-header">
+          <div>
+            <span class="badge-tag">LAPORAN HASIL USAHA</span>
+            <h2 class="section-title">Final Business Report – Fresh Tea</h2>
+          </div>
+          <div id="reportOwnerAvatar"></div>
+        </div>
+
+        <div id="reportStatusBanner" class="status-banner status-profit">
+          <div>
+            <div style="font-size:0.82rem; font-weight:800; letter-spacing:0.5px;">STATUS HASIL USAHA</div>
+            <div id="reportStatusTitle" style="font-size:1.5rem; font-weight:900;">PROFIT</div>
+          </div>
+          <div style="text-align:right;">
+            <div style="font-size:0.85rem; font-weight:700;">Laba / Rugi Bersih</div>
+            <div id="reportNetProfitBig" style="font-size:1.45rem; font-weight:900;">Rp0</div>
+          </div>
+        </div>
+
+        <div class="chart-box">
+          <div style="font-weight:800; margin-bottom:10px; color:var(--brown-detail);">📊 Visualisasi Pendapatan vs Total Biaya Periode</div>
+          <div class="bar-row">
+            <div class="bar-label">
+              <span>Total Pendapatan (Omzet)</span>
+              <span id="chartRevLabel">Rp0</span>
+            </div>
+            <div class="bar-bg">
+              <div class="bar-fill-rev" id="chartRevBar" style="width:0%;"></div>
+            </div>
+          </div>
+          <div class="bar-row" style="margin-bottom:0;">
+            <div class="bar-label">
+              <span>Total Biaya Periode (Bahan + Operasional)</span>
+              <span id="chartCostLabel">Rp0</span>
+            </div>
+            <div class="bar-bg">
+              <div class="bar-fill-cost" id="chartCostBar" style="width:0%;"></div>
+            </div>
+          </div>
+        </div>
+
+        <table class="report-table">
+          <thead>
+            <tr>
+              <th>Indikator Keuangan & Operasional</th>
+              <th>Nilai</th>
+            </tr>
+          </thead>
+          <tbody id="reportTableBody"></tbody>
+        </table>
+
+        <div class="card-cream" style="padding:14px 16px; border-radius:16px; border:1.5px solid var(--border-soft); margin-bottom:14px; font-size:0.88rem; color:var(--text-muted);">
+          <strong>Catatan Akuntansi Pembelajaran:</strong> Modal awal (Rp1.000.000) adalah sumber dana awal, bukan biaya tambahan. Seluruh pembelian bahan baku dihitung sebagai biaya periode untuk penyederhanaan pembelajaran, sementara bahan baku yang belum terpakai sebenarnya masih memiliki nilai ekonomi untuk periode berikutnya.
+        </div>
+
+        <div class="card-green" style="padding:16px; border-radius:18px; border:1.5px solid #9fd8b8; margin-bottom:16px;">
+          <h3 style="color:var(--green-dark); margin-bottom:8px;">🧠 Evaluasi Strategi Bisnis</h3>
+          <ul id="reportEvaluationsList" style="padding-left:18px; display:grid; gap:6px; font-size:0.93rem;"></ul>
+        </div>
+
+        <div class="speech-bubble" id="reportClosingMessage">
+          "Selamat! Kamu telah menyelesaikan simulasi bisnis Fresh Tea. Ingat, menjadi pengusaha bukan hanya tentang mendapatkan banyak penjualan, tetapi juga bagaimana mengelola biaya, memahami pelanggan, dan mengambil keputusan yang tepat."
+        </div>
+
+        <div class="no-print" style="display:flex; flex-wrap:wrap; gap:10px;">
+          <button class="btn btn-primary" onclick="startNewGame()">🔄 PLAY AGAIN</button>
+          <button class="btn btn-secondary" onclick="goToMainMenu()">🏠 BACK TO MAIN MENU</button>
+          <button class="btn btn-orange" onclick="openPrintOrSaveReportModal()">🖨 PRINT REPORT</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="toast"></div>
+
+  <!-- Modal for Google Sites Embed & Report Print/Save -->
+  <div id="infoModal" class="modal-backdrop" onclick="if(event.target===this) closeInfoModal()">
+    <div class="modal-card">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+        <h3 id="modalTitle" style="color:var(--brown-detail);">Informasi</h3>
+        <button class="btn btn-secondary btn-sm" onclick="closeInfoModal()">✕ Tutup</button>
+      </div>
+      <div id="modalBody"></div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // CONSTANTS & GAME DATA
+    // =========================================================================
+    const INITIAL_CAPITAL = 1000000;
+    const NORMAL_PRICE = 6000;
+    const OP_COST_PER_CUP = 500;
+    const CUPS_PER_PACK = 20;
+    const SUGAR_PRICE_HIKE = 1.2; // +20% kenaikan harga gula
+    const BULK_DISCOUNT_RATE = 0.10; // diskon 10% jika beli >= 5 paket teh atau susu
+    const BULK_MIN_PACKS = 5;
+
+    const MATERIALS_CATALOG = [
+      {
+        id: "tea",
+        name: "Daun teh",
+        basePrice: 45000,
+        emoji: "🍃",
+        unitLabel: "Daun Teh",
+        bulkEligible: true
+      },
+      {
+        id: "sugar",
+        name: "Gula",
+        basePrice: 36000,
+        emoji: "🧂",
+        unitLabel: "Gula",
+        bulkEligible: false,
+        priceMultiplier: SUGAR_PRICE_HIKE
+      },
+      {
+        id: "milk",
+        name: "Susu",
+        basePrice: 52000,
+        emoji: "🥛",
+        unitLabel: "Susu",
+        bulkEligible: true
+      },
+      {
+        id: "ice",
+        name: "Es batu",
+        basePrice: 18000,
+        emoji: "🧊",
+        unitLabel: "Es Batu",
+        bulkEligible: false
+      },
+      {
+        id: "cup",
+        name: "Gelas + sedotan",
+        basePrice: 30000,
+        emoji: "🥤",
+        unitLabel: "Gelas & Sedotan",
+        bulkEligible: false
+      }
+    ];
+
+    const CUSTOMERS_DATA = [
+      {
+        id: 1,
+        name: "Alya",
+        role: "Pelanggan Pertama",
+        profile: "Siswi SMA yang ceria dan ramah, ingin mencoba Fresh Tea pertama kali.",
+        qty: 1,
+        budgetNote: "Anggaran normal (Rp6.000/gelas)",
+        situation: "Hai! Aku Alya. Aku baru lihat toko Fresh Tea ini dan ingin beli 1 gelas. Menurutmu gimana rasa segarnya?",
+        style: { hair: "#3b2314", shirt: "#ff8fab", accent: "#ffe5ec", hairStyle: "pigtails", expr: "happy" },
+        choices: [
+          {
+            label: "Menyambut ramah dan menawarkan harga normal Rp6.000",
+            success: true,
+            soldQty: 1,
+            unitPrice: 6000,
+            tag: "Layanan Ramah & Harga Wajar",
+            consequence: "Alya senang dengan sambutan hangatmu dan langsung membeli 1 gelas di harga normal Rp6.000."
+          },
+          {
+            label: "Langsung memberi diskon Rp1.500 tanpa alasan",
+            success: true,
+            soldQty: 1,
+            unitPrice: 4500,
+            tag: "Diskon Tanpa Alasan",
+            consequence: "Alya membeli 1 gelas seharga Rp4.500, tetapi kamu kehilangan margin Rp1.500 padahal ia siap bayar harga normal."
+          },
+          {
+            label: "Menawarkan harga normal Rp6.000 tanpa menyapa",
+            success: false,
+            soldQty: 0,
+            unitPrice: 6000,
+            tag: "Kurang Ramah",
+            consequence: "Alya merasa kurang disambut sehingga ia menunda pembelian."
+          }
+        ]
+      },
+      {
+        id: 2,
+        name: "Rafi",
+        role: "Sensitif terhadap Harga",
+        profile: "Pelajar sederhana yang menghitung uang sakunya dengan hati-hati.",
+        qty: 1,
+        budgetNote: "Anggaran Rp5.000 (Harga normal Rp6.000)",
+        situation: "Kak, uang sakuku cuma Rp5.000 nih. Kalau harga normalnya Rp6.000, aku belum cukup. Bisa bantu?",
+        style: { hair: "#222222", shirt: "#74c0fc", accent: "#e7f5ff", hairStyle: "short", expr: "thinking" },
+        choices: [
+          {
+            label: "Memberi harga khusus Rp5.000 untuk 1 gelas (masih di atas biaya operasional)",
+            success: true,
+            soldQty: 1,
+            unitPrice: 5000,
+            tag: "Diskon Terukur",
+            consequence: "Rafi senang sekali dan membeli 1 gelas seharga Rp5.000. Pendapatan masuk dan stok berkurang 1 gelas."
+          },
+          {
+            label: "Mempertahankan harga normal Rp6.000 tanpa kompromi",
+            success: false,
+            soldQty: 0,
+            unitPrice: 6000,
+            tag: "Harga Tetap",
+            consequence: "Karena anggarannya Rp5.000, Rafi batal membeli. Tidak ada pendapatan masuk."
+          },
+          {
+            label: "Menolak Rafi dengan ketus karena uangnya kurang",
+            success: false,
+            soldQty: 0,
+            unitPrice: 0,
+            tag: "Penolakan Kurang Tepat",
+            consequence: "Rafi pergi kecewa dan peluang penjualan 1 gelas hilang."
+          }
+        ]
+      },
+      {
+        id: 3,
+        name: "Nadia",
+        role: "Pembelian Kelompok",
+        profile: "Remaja yang datang bersama dua temannya untuk membeli 3 gelas sekaligus.",
+        qty: 3,
+        budgetNote: "Beli 3 gelas (Normal Rp18.000)",
+        situation: "Halo Kak! Aku sama dua temanku mau beli 3 gelas sekaligus. Ada harga paket yang pas buat kita bertiga?",
+        style: { hair: "#4a2c18", shirt: "#b197fc", accent: "#f3f0ff", hairStyle: "long", expr: "happy" },
+        choices: [
+          {
+            label: "Tawarkan paket hemat 3 gelas seharga Rp16.500 (Rp5.500/gelas)",
+            success: true,
+            soldQty: 3,
+            unitPrice: 5500,
+            tag: "Paket Hemat Menguntungkan",
+            consequence: "Nadia dan teman-temannya setuju! Terjual 3 gelas dengan total Rp16.500 secara efisien."
+          },
+          {
+            label: "Beri diskon besar 3 gelas hanya Rp10.500 (Rp3.500/gelas)",
+            success: true,
+            soldQty: 3,
+            unitPrice: 3500,
+            tag: "Diskon Terlalu Besar",
+            consequence: "3 gelas terjual cepat, namun harga Rp3.500/gelas berisiko menekan keuntungan bersihmu."
+          },
+          {
+            label: "Tetap di harga normal Rp18.000 tanpa penawaran paket",
+            success: false,
+            soldQty: 0,
+            unitPrice: 6000,
+            tag: "Tanpa Paket",
+            consequence: "Nadia mempertimbangkan lagi dan memilih mencari opsi lain karena tidak ada paket rombongan."
+          }
+        ]
+      },
+      {
+        id: 4,
+        name: "Dimas",
+        role: "Persaingan Harga",
+        profile: "Pembeli yang kritis dan membandingkan harga dengan pesaing sekitar.",
+        qty: 1,
+        budgetNote: "Bandingkan dengan pesaing Rp5.500",
+        situation: "Di sebelah ada yang jual minuman serupa Rp5.500. Kenapa aku harus beli Fresh Tea di sini yang Rp6.000?",
+        style: { hair: "#2b1d14", shirt: "#ffa94d", accent: "#fff4e6", hairStyle: "cap", expr: "skeptic" },
+        choices: [
+          {
+            label: "Jelaskan kualitas daun teh, kesegaran racikan, dan kebersihan di harga Rp6.000",
+            success: true,
+            soldQty: 1,
+            unitPrice: 6000,
+            tag: "Nilai & Kualitas",
+            consequence: "Dimas menghargai penjelasanmu dan memilih kualitas Fresh Tea seharga Rp6.000 tanpa perang harga."
+          },
+          {
+            label: "Banting harga menjadi Rp4.000 demi mengalahkan pesaing",
+            success: true,
+            soldQty: 1,
+            unitPrice: 4000,
+            tag: "Perang Harga",
+            consequence: "Dimas membeli Rp4.000, tetapi margin keuntunganmu tergerus tajam."
+          },
+          {
+            label: "Mengabaikan pertanyaan Dimas",
+            success: false,
+            soldQty: 0,
+            unitPrice: 6000,
+            tag: "Diabaikan",
+            consequence: "Dimas merasa tidak dihargai dan meninggalkan toko tanpa membeli."
+          }
+        ]
+      },
+      {
+        id: 5,
+        name: "Bu Rina",
+        role: "Pembelian Keluarga",
+        profile: "Ibu rumah tangga yang mencari minuman berkualitas dan aman untuk keluarga.",
+        qty: 2,
+        budgetNote: "Butuh 2 gelas (Normal Rp12.000)",
+        situation: "Mbak, saya mau beli 2 gelas untuk saya dan anak saya. Pastikan manisnya pas dan tidak kemanisan ya.",
+        style: { hair: "#4b382a", shirt: "#63e6be", accent: "#e6fcf5", hairStyle: "bun", expr: "warm" },
+        choices: [
+          {
+            label: "Tawarkan harga normal Rp6.000/gelas (Rp12.000) dengan takaran pas keluarga",
+            success: true,
+            soldQty: 2,
+            unitPrice: 6000,
+            tag: "Harga Normal & Ramah Keluarga",
+            consequence: "Bu Rina membeli 2 gelas seharga Rp12.000 dan merasa puas dengan perhatianmu."
+          },
+          {
+            label: "Berikan potongan kecil Rp500/gelas (Rp5.500/gelas, total Rp11.000)",
+            success: true,
+            soldQty: 2,
+            unitPrice: 5500,
+            tag: "Potongan Kecil",
+            consequence: "Bu Rina senang mendapat potongan kecil dan membeli 2 gelas senilai Rp11.000."
+          },
+          {
+            label: "Memaksa Bu Rina membeli 5 gelas sekaligus",
+            success: false,
+            soldQty: 0,
+            unitPrice: 6000,
+            tag: "Memaksa Pembeli",
+            consequence: "Bu Rina merasa kurang nyaman dipaksa membeli melebihi kebutuhan dan batal bertransaksi."
+          }
+        ]
+      },
+      {
+        id: 6,
+        name: "Fajar",
+        role: "Membutuhkan Pelayanan Cepat",
+        profile: "Pemuda yang sedang terburu-buru mengejar jadwal kegiatan.",
+        qty: 1,
+        budgetNote: "Butuh 1 gelas cepat (Rp6.000)",
+        situation: "Permisi Kak, aku buru-buru banget nih! Kalau 1 gelas Fresh Tea bisa cepat nggak ya?",
+        style: { hair: "#1f1f1f", shirt: "#4dabf7", accent: "#e7f5ff", hairStyle: "short", expr: "hurry" },
+        choices: [
+          {
+            label: "Layani dengan sigap, sopan, dan cepat di harga normal Rp6.000",
+            success: true,
+            soldQty: 1,
+            unitPrice: 6000,
+            tag: "Cepat & Sopan",
+            consequence: "Fajar terkesan dengan kecepatan dan kesopananmu lalu membeli 1 gelas Rp6.000."
+          },
+          {
+            label: "Mengabaikan Fajar karena sedang merapikan meja",
+            success: false,
+            soldQty: 0,
+            unitPrice: 6000,
+            tag: "Terabaikan",
+            consequence: "Karena terburu-buru dan tidak direspons, Fajar langsung pergi."
+          },
+          {
+            label: "Meminta Fajar menunggu tanpa memberi kejelasan waktu",
+            success: false,
+            soldQty: 0,
+            unitPrice: 6000,
+            tag: "Tanpa Informasi",
+            consequence: "Fajar khawatir terlambat dan memilih membatalkan pembelian."
+          }
+        ]
+      },
+      {
+        id: 7,
+        name: "Salsa",
+        role: "Kualitas dan Kebersihan",
+        profile: "Pelanggan teliti yang sangat memperhatikan standar kebersihan dan bahan.",
+        qty: 1,
+        budgetNote: "Butuh 1 gelas (Rp6.000)",
+        situation: "Sebelum beli, aku mau tanya deh: bahan teh dan es batunya higienis? Gelasnya juga bersih kan?",
+        style: { hair: "#5c3a21", shirt: "#f783ac", accent: "#fff0f6", hairStyle: "ponytail", expr: "skeptic" },
+        choices: [
+          {
+            label: "Jelaskan kebersihan wadah, bahan pilihan, dan proses penyajian dengan jelas (Rp6.000)",
+            success: true,
+            soldQty: 1,
+            unitPrice: 6000,
+            tag: "Transparan & Higienis",
+            consequence: "Salsa yakin dengan standar kebersihan usahamu dan membeli 1 gelas seharga Rp6.000."
+          },
+          {
+            label: "Menjawab asal-asalan seadanya",
+            success: false,
+            soldQty: 0,
+            unitPrice: 6000,
+            tag: "Jawaban Asal",
+            consequence: "Salsa ragu pada kualitas produk dan memutuskan tidak membeli."
+          },
+          {
+            label: "Mengabaikan pertanyaan Salsa",
+            success: false,
+            soldQty: 0,
+            unitPrice: 6000,
+            tag: "Mengabaikan Pertanyaan",
+            consequence: "Kepercayaan pelanggan tidak terbangun sehingga transaksi gagal."
+          }
+        ]
+      },
+      {
+        id: 8,
+        name: "Bima",
+        role: "Tertarik pada Promosi",
+        profile: "Pemuda yang antusias dengan promo menarik namun tetap rasional.",
+        qty: 2,
+        budgetNote: "Ingin beli 2 gelas dengan promo",
+        situation: "Wah, ada Fresh Tea! Kalau aku beli 2 gelas, ada promo menarik yang bikin makin pas nggak?",
+        style: { hair: "#332219", shirt: "#ffd43b", accent: "#fff9db", hairStyle: "cap", expr: "happy" },
+        choices: [
+          {
+            label: "Berikan promo 2 gelas Rp11.000 (Rp5.500/gelas) yang tetap menguntungkan",
+            success: true,
+            soldQty: 2,
+            unitPrice: 5500,
+            tag: "Promo Terhitung",
+            consequence: "Bima menyukai promo terukur ini dan membeli 2 gelas senilai Rp11.000."
+          },
+          {
+            label: "Berikan diskon ekstrem 2 gelas hanya Rp7.000 (Rp3.500/gelas)",
+            success: true,
+            soldQty: 2,
+            unitPrice: 3500,
+            tag: "Diskon Berlebihan",
+            consequence: "Bima membeli 2 gelas Rp7.000, namun margin keuntunganmu sangat tipis."
+          },
+          {
+            label: "Menolak memberi promo apa pun dan bersikap kurang ramah",
+            success: false,
+            soldQty: 0,
+            unitPrice: 6000,
+            tag: "Tanpa Promo",
+            consequence: "Bima mengurungkan niat membeli 2 gelas."
+          }
+        ]
+      },
+      {
+        id: 9,
+        name: "Citra",
+        role: "Pelanggan Loyal",
+        profile: "Pelanggan setia yang sudah menyukai rasa Fresh Tea dan berharap pelayanan istimewa.",
+        qty: 2,
+        budgetNote: "Beli 2 gelas (Harga normal Rp6.000)",
+        situation: "Hai lagi! Kemarin aku suka banget sama Fresh Tea-nya. Hari ini aku ambil 2 gelas ya!",
+        style: { hair: "#3b2314", shirt: "#69db7c", accent: "#ebfbee", hairStyle: "long", expr: "happy" },
+        choices: [
+          {
+            label: "Berikan apresiasi hangat sebagai pelanggan loyal & tawarkan harga normal Rp6.000/gelas",
+            success: true,
+            soldQty: 2,
+            unitPrice: 6000,
+            tag: "Apresiasi Pelanggan Loyal",
+            consequence: "Citra merasa dihargai sebagai pelanggan setia dan membeli 2 gelas penuh (Rp12.000)."
+          },
+          {
+            label: "Layani biasa di harga Rp6.000 tanpa sapaan apresiasi",
+            success: true,
+            soldQty: 2,
+            unitPrice: 6000,
+            tag: "Transaksi Datar",
+            consequence: "Citra tetap membeli 2 gelas (Rp12.000), meski momen apresiasi loyalitas terlewat."
+          },
+          {
+            label: "Mengabaikan Citra karena sibuk menghitung catatan",
+            success: false,
+            soldQty: 0,
+            unitPrice: 6000,
+            tag: "Loyalitas Terabaikan",
+            consequence: "Pelanggan loyal pun bisa kecewa bila diabaikan."
+          }
+        ]
+      },
+      {
+        id: 10,
+        name: "Reno",
+        role: "Pembelian Jumlah Banyak",
+        profile: "Pemuda yang ingin memborong 4 gelas sekaligus untuk acara teman-temannya.",
+        qty: 4,
+        budgetNote: "Butuh 4 gelas sekaligus",
+        situation: "Kak, aku mau pesan 4 gelas sekaligus buat teman-teman kumpul. Bisa kasih harga paket yang oke?",
+        style: { hair: "#1e1e1e", shirt: "#ff922b", accent: "#fff4e6", hairStyle: "short", expr: "warm" },
+        choices: [
+          {
+            label: "Tawarkan paket 4 gelas Rp22.000 (Rp5.500/gelas) bila stok mencukupi",
+            success: true,
+            soldQty: 4,
+            unitPrice: 5500,
+            tag: "Paket Grosir 4 Gelas",
+            consequence: "Pesanan 4 gelas diproses senilai Rp22.000 (selama stok mencukupi)."
+          },
+          {
+            label: "Beri diskon besar 4 gelas hanya Rp14.000 (Rp3.500/gelas)",
+            success: true,
+            soldQty: 4,
+            unitPrice: 3500,
+            tag: "Diskon Terlalu Besar",
+            consequence: "4 gelas keluar dengan harga Rp14.000; perhatikan dampaknya terhadap total biaya periode."
+          },
+          {
+            label: "Tolak pesanan 4 gelas tanpa mengecek stok",
+            success: false,
+            soldQty: 0,
+            unitPrice: 6000,
+            tag: "Pesanan Ditolak",
+            consequence: "Peluang penjualan 4 gelas langsung dilewatkan."
+          }
+        ]
+      },
+      {
+        id: 11,
+        name: "Maya",
+        role: "Membandingkan Produk",
+        profile: "Pembeli yang membandingkan kualitas rasa minuman dengan produk lebih murah.",
+        qty: 1,
+        budgetNote: "Butuh 1 gelas (Rp6.000)",
+        situation: "Ada minuman lain yang lebih murah sih, tapi aku penasaran keunggulan Fresh Tea ini apa ya?",
+        style: { hair: "#4a2c18", shirt: "#9775fa", accent: "#f3f0ff", hairStyle: "ponytail", expr: "thinking" },
+        choices: [
+          {
+            label: "Jelaskan keunggulan rasa teh segar & takaran seimbang di harga Rp6.000",
+            success: true,
+            soldQty: 1,
+            unitPrice: 6000,
+            tag: "Edukasi Keunggulan Produk",
+            consequence: "Maya yakin dengan keunikan Fresh Tea dan membeli 1 gelas Rp6.000."
+          },
+          {
+            label: "Langsung turunkan harga menjadi Rp4.500 tanpa menjelaskan keunggulan",
+            success: true,
+            soldQty: 1,
+            unitPrice: 4500,
+            tag: "Potong Harga Instan",
+            consequence: "Maya membeli 1 gelas Rp4.500, tetapi nilai produk tidak sempat terbangun."
+          },
+          {
+            label: "Mengabaikan Maya karena ragu menjawab",
+            success: false,
+            soldQty: 0,
+            unitPrice: 6000,
+            tag: "Diabaikan",
+            consequence: "Maya batal membeli karena tidak mendapat jawaban yang meyakinkan."
+          }
+        ]
+      },
+      {
+        id: 12,
+        name: "Ardi",
+        role: "Meminta Diskon",
+        profile: "Pembeli yang ingin mengambil 3 gelas dan meminta potongan harga.",
+        qty: 3,
+        budgetNote: "Butuh 3 gelas (Normal Rp18.000)",
+        situation: "Bang/Kak, kalau ambil 3 gelas boleh minta potongan harga sedikit nggak?",
+        style: { hair: "#2b1d14", shirt: "#38d9a9", accent: "#e6fcf5", hairStyle: "cap", expr: "warm" },
+        choices: [
+          {
+            label: "Beri potongan wajar: 3 gelas seharga Rp16.500 (Rp5.500/gelas) agar tetap untung",
+            success: true,
+            soldQty: 3,
+            unitPrice: 5500,
+            tag: "Diskon Menguntungkan",
+            consequence: "Ardi setuju dengan harga Rp16.500 untuk 3 gelas dan transaksi berhasil."
+          },
+          {
+            label: "Beri diskon besar: 3 gelas hanya Rp10.500 (Rp3.500/gelas)",
+            success: true,
+            soldQty: 3,
+            unitPrice: 3500,
+            tag: "Diskon Berlebihan",
+            consequence: "3 gelas terjual Rp10.500, namun keuntungan berpotensi tergerus."
+          },
+          {
+            label: "Menolak permintaan diskon dengan nada tidak sopan",
+            success: false,
+            soldQty: 0,
+            unitPrice: 6000,
+            tag: "Kurang Sopan",
+            consequence: "Ardi tersinggung dan membatalkan pembelian 3 gelas."
+          }
+        ]
+      },
+      {
+        id: 13,
+        name: "Tika",
+        role: "Masalah Antrean",
+        profile: "Pelanggan yang mulai tidak sabar melihat antrean di sekitar toko.",
+        qty: 1,
+        budgetNote: "Butuh 1 gelas (Rp6.000)",
+        situation: "Wah, lumayan ramai juga ya. Aku harus nunggu berapa lama nih buat 1 gelas?",
+        style: { hair: "#3b2314", shirt: "#fcc419", accent: "#fff9db", hairStyle: "pigtails", expr: "hurry" },
+        choices: [
+          {
+            label: "Informasikan estimasi waktu tunggu dengan jujur & ramah di harga Rp6.000",
+            success: true,
+            soldQty: 1,
+            unitPrice: 6000,
+            tag: "Komunikasi Jujur & Ramah",
+            consequence: "Tika merasa tenang karena tahu estimasi waktu tunggu dan membeli 1 gelas Rp6.000."
+          },
+          {
+            label: "Mengabaikan Tika agar fokus ke hal lain",
+            success: false,
+            soldQty: 0,
+            unitPrice: 6000,
+            tag: "Diabaikan",
+            consequence: "Tika merasa tidak diperhatikan dan memilih pergi."
+          },
+          {
+            label: "Menyarankan Tika membatalkan pesanan karena antrean",
+            success: false,
+            soldQty: 0,
+            unitPrice: 6000,
+            tag: "Mendorong Batal",
+            consequence: "Tika membatalkan pesanan dan tidak ada pemasukan tambahan."
+          }
+        ]
+      },
+      {
+        id: 14,
+        name: "Kevin",
+        role: "Menjelang Toko Tutup",
+        profile: "Pemuda yang datang menjelang jam tutup dan ingin membeli 2 gelas.",
+        qty: 2,
+        budgetNote: "Butuh 2 gelas menjelang tutup (Rp6.000/gelas)",
+        situation: "Hampir tutup ya? Kalau masih ada, aku mau beli 2 gelas Fresh Tea dong!",
+        style: { hair: "#222222", shirt: "#748ffc", accent: "#edf2ff", hairStyle: "short", expr: "happy" },
+        choices: [
+          {
+            label: "Cek & layani sesuai stok yang tersedia di harga normal Rp6.000/gelas",
+            success: true,
+            soldQty: 2,
+            unitPrice: 6000,
+            tag: "Sesuai Stok Tersedia",
+            consequence: "Kevin dilayani dengan baik sesuai persediaan yang ada di toko."
+          },
+          {
+            label: "Menjanjikan 2 gelas meski stok sudah tidak cukup",
+            success: false,
+            soldQty: 0,
+            unitPrice: 6000,
+            tag: "Janji Melebihi Stok",
+            consequence: "Transaksi tidak dapat dipaksakan karena stok tidak mencukupi."
+          },
+          {
+            label: "Menolak tanpa penjelasan apa pun",
+            success: false,
+            soldQty: 0,
+            unitPrice: 6000,
+            tag: "Penolakan Tanpa Penjelasan",
+            consequence: "Kevin pergi tanpa penjelasan dan peluang penjualan terlewat."
+          }
+        ]
+      },
+      {
+        id: 15,
+        name: "Putri",
+        role: "Pelanggan Terakhir",
+        profile: "Pelanggan terakhir hari ini yang ramah dan berpotensi menjadi langganan baru.",
+        qty: 1,
+        budgetNote: "Butuh 1 gelas penutup (Rp6.000)",
+        situation: "Halo! Aku pelanggan terakhir nih. Boleh ya pesan 1 gelas Fresh Tea buat menutup hari?",
+        style: { hair: "#4a2c18", shirt: "#ff8787", accent: "#fff5f5", hairStyle: "bun", expr: "happy" },
+        choices: [
+          {
+            label: "Berikan pelayanan terbaik & tawarkan harga wajar Rp6.000",
+            success: true,
+            soldQty: 1,
+            unitPrice: 6000,
+            tag: "Penutup Ramah & Wajar",
+            consequence: "Putri mendapatkan pengalaman terbaik di akhir hari dan membeli 1 gelas Rp6.000!"
+          },
+          {
+            label: "Berikan diskon besar Rp3.000 tanpa perhitungan",
+            success: true,
+            soldQty: 1,
+            unitPrice: 3000,
+            tag: "Diskon Besar di Akhir",
+            consequence: "Putri membeli 1 gelas Rp3.000, namun margin di akhir hari berkurang."
+          },
+          {
+            label: "Mengabaikan Putri karena ingin segera menutup toko",
+            success: false,
+            soldQty: 0,
+            unitPrice: 6000,
+            tag: "Ditutup Terlalu Cepat",
+            consequence: "Putri batal membeli karena toko terkesan buru-buru ditutup."
+          }
+        ]
+      }
+    ];
+
+    // =========================================================================
+    // GAME STATE
+    // =========================================================================
+    let gameState = {};
+
+    function createInitialState() {
+      return {
+        currentScreen: "screen-menu",
+        initialCapital: INITIAL_CAPITAL,
+        cash: INITIAL_CAPITAL, // kas berjalan: modal awal - pembelian bahan - biaya operasional + pendapatan
+        packs: {
+          tea: 0,
+          sugar: 0,
+          milk: 0,
+          ice: 0,
+          cup: 0
+        },
+        materialPurchaseCost: 0,
+        producedQty: 0,
+        operationalCost: 0,
+        stockCups: 0,
+        soldCups: 0,
+        totalRevenue: 0,
+        successfulTransactions: 0,
+        failedTransactions: 0,
+        currentCustomerIndex: 0,
+        customerAnswered: false,
+        lastDecisionMetrics: {
+          hadDiscount: false,
+          lowMarginDiscountCount: 0,
+          rejectedDueToStock: false,
+          rejectedByChoice: false
+        },
+        customerHistory: []
+      };
+    }
+
+    function resetGameState() {
+      gameState = createInitialState();
+      renderAllAvatars();
+      renderMaterialsCatalog();
+      updatePurchasingUI();
+      updateTopHud();
+    }
+
+    // =========================================================================
+    // FORMATTING HELPERS
+    // =========================================================================
+    function formatRupiah(amount) {
+      const sign = amount < 0 ? "-" : "";
+      const absVal = Math.abs(Math.round(amount));
+      return sign + "Rp" + absVal.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+    }
+
+    function showToast(message, type = "info") {
+      const toast = document.getElementById("toast");
+      toast.textContent = message;
+      toast.className = "toast show" + (type ? " " + type : "");
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => {
+        toast.className = "toast";
+      }, 2800);
+    }
+
+    // =========================================================================
+    // NAVIGATION & HUD
+    // =========================================================================
+    function showScreen(screenId) {
+      document.querySelectorAll(".screen").forEach((el) => el.classList.remove("active"));
+      const target = document.getElementById(screenId);
+      if (target) {
+        target.classList.add("active");
+        gameState.currentScreen = screenId;
+      }
+      const hud = document.getElementById("topHud");
+      if (screenId === "screen-menu" || screenId === "screen-howto" || screenId === "screen-about") {
+        hud.classList.remove("active");
+      } else {
+        hud.classList.add("active");
+      }
+      updateTopHud();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function goToMainMenu() {
+      document.getElementById("storyIntroBox").style.display = "none";
+      showScreen("screen-menu");
+    }
+
+    function startNewGame() {
+      resetGameState();
+      document.getElementById("storyIntroBox").style.display = "block";
+      showScreen("screen-menu");
+      showToast("Permainan baru dimulai! Modal awal Rp1.000.000.", "success");
+    }
+
+    function enterPurchasing() {
+      renderMaterialsCatalog();
+      updatePurchasingUI();
+      showScreen("screen-purchasing");
+    }
+
+    function updateTopHud() {
+      document.getElementById("hudCash").textContent = "Kas / Modal: " + formatRupiah(gameState.cash);
+      document.getElementById("hudStock").textContent = "Stok Fresh Tea: " + gameState.stockCups + " Gelas";
+      document.getElementById("hudRevenue").textContent = "Omzet: " + formatRupiah(gameState.totalRevenue);
+    }
+
+    // =========================================================================
+    // CONSISTENT CUTE 2D SVG CHARACTERS (OWNER & 15 CUSTOMERS)
+    // =========================================================================
+    function getOwnerSVG(pose = "welcome", size = 135) {
+      // Consistent visual identity: brown hair, green ribbon, white shirt, green apron, Fresh Tea cup
+      let mouthPath = `<path d="M 54 68 Q 62 75 70 68" stroke="#5c3a21" stroke-width="3" fill="none" stroke-linecap="round"/>`;
+      let armAngle = 0;
+
+      if (pose === "thinking") {
+        mouthPath = `<path d="M 55 70 Q 62 67 68 70" stroke="#5c3a21" stroke-width="2.8" fill="none" stroke-linecap="round"/>`;
+      } else if (pose === "sad") {
+        mouthPath = `<path d="M 55 72 Q 62 65 69 72" stroke="#5c3a21" stroke-width="3" fill="none" stroke-linecap="round"/>`;
+      } else if (pose === "happy" || pose === "appreciation") {
+        mouthPath = `<path d="M 53 67 Q 62 78 71 67 Z" fill="#ff7b89" stroke="#5c3a21" stroke-width="2.4"/>`;
+        armAngle = -6;
+      }
+
+      return `
+        <svg width="${size}" height="${size}" viewBox="0 0 124 132" xmlns="http://www.w3.org/2000/svg" aria-label="Karakter Pemilik Toko Fresh Tea">
+          <!-- Back Hair -->
+          <ellipse cx="62" cy="56" rx="28" ry="30" fill="#6e4426"/>
+          <!-- Body / White Shirt -->
+          <path d="M 34 122 C 34 94, 45 84, 62 84 C 79 84, 90 94, 90 122 Z" fill="#ffffff" stroke="#5c3a21" stroke-width="2.5"/>
+          <!-- Green Apron -->
+          <path d="M 43 92 L 81 92 L 85 124 L 39 124 Z" fill="#2e8b57" stroke="#5c3a21" stroke-width="2.3"/>
+          <path d="M 46 84 L 49 94 M 78 84 L 75 94" stroke="#2e8b57" stroke-width="4" stroke-linecap="round"/>
+          <!-- Face -->
+          <circle cx="62" cy="55" r="22" fill="#ffe0c8" stroke="#5c3a21" stroke-width="2.5"/>
+          <!-- Cheeks -->
+          <ellipse cx="47" cy="62" rx="4.5" ry="2.8" fill="#ffb3b3" opacity="0.75"/>
+          <ellipse cx="77" cy="62" rx="4.5" ry="2.8" fill="#ffb3b3" opacity="0.75"/>
+          <!-- Eyes -->
+          <circle cx="54" cy="54" r="3.4" fill="#2c241e"/>
+          <circle cx="70" cy="54" r="3.4" fill="#2c241e"/>
+          <circle cx="55.2" cy="52.8" r="1.2" fill="#ffffff"/>
+          <circle cx="71.2" cy="52.8" r="1.2" fill="#ffffff"/>
+          <!-- Mouth -->
+          ${mouthPath}
+          <!-- Front Bangs -->
+          <path d="M 40 48 C 44 33, 80 33, 84 48 C 76 42, 67 43, 62 49 C 56 43, 47 42, 40 48 Z" fill="#6e4426" stroke="#5c3a21" stroke-width="2"/>
+          <!-- Signature Green Hair Ribbon -->
+          <path d="M 74 35 L 65 28 L 66 40 Z" fill="#34a065" stroke="#5c3a21" stroke-width="1.8"/>
+          <path d="M 74 35 L 85 28 L 83 40 Z" fill="#34a065" stroke="#5c3a21" stroke-width="1.8"/>
+          <circle cx="74.5" cy="35" r="3.5" fill="#74d69e" stroke="#5c3a21" stroke-width="1.6"/>
+          <!-- Holding Fresh Tea Cup -->
+          <g transform="translate(82, 74) rotate(${armAngle})">
+            <rect x="0" y="6" width="20" height="24" rx="4" fill="#e8fff3" stroke="#5c3a21" stroke-width="2"/>
+            <rect x="1" y="12" width="18" height="17" rx="3" fill="#43b576"/>
+            <rect x="-2" y="2" width="24" height="5" rx="2.5" fill="#ffffff" stroke="#5c3a21" stroke-width="1.8"/>
+            <line x1="12" y1="2" x2="15" y2="-8" stroke="#ff9f43" stroke-width="3" stroke-linecap="round"/>
+          </g>
+        </svg>
+      `;
+    }
+
+    function getShopSVG() {
+      return `
+        <svg width="100%" height="110" viewBox="0 0 320 110" xmlns="http://www.w3.org/2000/svg">
+          <rect x="20" y="34" width="280" height="66" rx="14" fill="#fffdf7" stroke="#5c3a21" stroke-width="2.4"/>
+          <path d="M 14 36 L 306 36 L 294 14 L 26 14 Z" fill="#2e8b57" stroke="#5c3a21" stroke-width="2.4"/>
+          <rect x="40" y="50" width="90" height="36" rx="8" fill="#d9f2e3" stroke="#5c3a21" stroke-width="2"/>
+          <text x="85" y="72" text-anchor="middle" font-size="12" font-weight="800" fill="#1f633d">FRESH TEA</text>
+          <rect x="150" y="50" width="130" height="36" rx="8" fill="#ffd8be" stroke="#5c3a21" stroke-width="2"/>
+          <text x="215" y="72" text-anchor="middle" font-size="11" font-weight="700" fill="#5c3a21">🧋 Segar &amp; Hemat</text>
+        </svg>
+      `;
+    }
+
+    function getCustomerSVG(style, size = 76) {
+      const { hair, shirt, accent, hairStyle, expr } = style;
+      let hairExtra = "";
+      if (hairStyle === "pigtails") {
+        hairExtra = `
+          <circle cx="16" cy="34" r="9" fill="${hair}" stroke="#5c3a21" stroke-width="2"/>
+          <circle cx="60" cy="34" r="9" fill="${hair}" stroke="#5c3a21" stroke-width="2"/>
+        `;
+      } else if (hairStyle === "long") {
+        hairExtra = `<rect x="20" y="28" width="36" height="34" rx="14" fill="${hair}" stroke="#5c3a21" stroke-width="2"/>`;
+      } else if (hairStyle === "bun") {
+        hairExtra = `<circle cx="38" cy="11" r="9" fill="${hair}" stroke="#5c3a21" stroke-width="2"/>`;
+      } else if (hairStyle === "ponytail") {
+        hairExtra = `<path d="M 52 24 Q 68 28 62 46 Q 54 38 50 32 Z" fill="${hair}" stroke="#5c3a21" stroke-width="2"/>`;
+      } else if (hairStyle === "cap") {
+        hairExtra = `<path d="M 22 25 Q 38 11 54 25 L 62 25 L 54 29 L 22 29 Z" fill="#ff9f43" stroke="#5c3a21" stroke-width="2"/>`;
+      }
+
+      let mouth = `<path d="M 32 45 Q 38 51 44 45" stroke="#5c3a21" stroke-width="2.4" fill="none" stroke-linecap="round"/>`;
+      if (expr === "skeptic" || expr === "thinking") {
+        mouth = `<line x1="33" y1="46" x2="43" y2="45" stroke="#5c3a21" stroke-width="2.4" stroke-linecap="round"/>`;
+      } else if (expr === "hurry") {
+        mouth = `<ellipse cx="38" cy="46" rx="3.2" ry="4" fill="#5c3a21"/>`;
+      }
+
+      return `
+        <svg width="${size}" height="${size}" viewBox="0 0 76 76" xmlns="http://www.w3.org/2000/svg" style="background:${accent}; border-radius:18px; border:2px solid #ecdcc4; flex-shrink:0;">
+          ${hairExtra}
+          <path d="M 18 74 C 18 56, 26 51, 38 51 C 50 51, 58 56, 58 74 Z" fill="${shirt}" stroke="#5c3a21" stroke-width="2.2"/>
+          <circle cx="38" cy="34" r="15" fill="#ffe0c8" stroke="#5c3a21" stroke-width="2.2"/>
+          <path d="M 24 30 C 27 19, 49 19, 52 30 C 45 25, 31 25, 24 30 Z" fill="${hair}" stroke="#5c3a21" stroke-width="1.8"/>
+          <circle cx="33" cy="34" r="2.3" fill="#2c241e"/>
+          <circle cx="43" cy="34" r="2.3" fill="#2c241e"/>
+          ${mouth}
+        </svg>
+      `;
+    }
+
+    function renderAllAvatars() {
+      document.getElementById("menuOwnerAvatar").innerHTML = getOwnerSVG("welcome", 140);
+      document.getElementById("menuShopIllustration").innerHTML = getShopSVG();
+      document.getElementById("purchasingOwnerMini").innerHTML = getOwnerSVG("thinking", 74);
+      document.getElementById("productionOwnerAvatar").innerHTML = getOwnerSVG("welcome", 136);
+      document.getElementById("salesOwnerAvatar").innerHTML = getOwnerSVG("welcome", 132);
+      document.getElementById("reportOwnerAvatar").innerHTML = getOwnerSVG("appreciation", 86);
+    }
+
+    // =========================================================================
+    // PURCHASING LOGIC
+    // =========================================================================
+    function getMaterialUnitPrice(item, qty) {
+      let price = item.basePrice;
+      if (item.priceMultiplier) {
+        price = Math.round(price * item.priceMultiplier);
+      }
+      if (item.bulkEligible && qty >= BULK_MIN_PACKS) {
+        price = Math.round(price * (1 - BULK_DISCOUNT_RATE));
+      }
+      return price;
+    }
+
+    function calculatePurchaseTotals(packsObj = gameState.packs) {
+      let totalCost = 0;
+      const itemSubtotals = {};
+      MATERIALS_CATALOG.forEach((item) => {
+        const qty = packsObj[item.id] || 0;
+        const unitPrice = getMaterialUnitPrice(item, qty);
+        const sub = qty * unitPrice;
+        itemSubtotals[item.id] = { qty, unitPrice, sub };
+        totalCost += sub;
+      });
+      const minPacks = Math.min(...MATERIALS_CATALOG.map((m) => packsObj[m.id] || 0));
+      const maxCapacity = minPacks * CUPS_PER_PACK;
+      return { totalCost, itemSubtotals, minPacks, maxCapacity };
+    }
+
+    function renderMaterialsCatalog() {
+      const container = document.getElementById("materialsContainer");
+      container.innerHTML = "";
+
+      MATERIALS_CATALOG.forEach((item) => {
+        const currentQty = gameState.packs[item.id] || 0;
+        const activeUnitPrice = getMaterialUnitPrice(item, currentQty);
+        const subtotal = currentQty * activeUnitPrice;
+
+        let badgeText = "Harga Normal";
+        if (item.id === "sugar") {
+          badgeText = "Naik +20% (Rp43.200)";
+        } else if (item.bulkEligible) {
+          badgeText = currentQty >= BULK_MIN_PACKS ? "Diskon Grosir -10% Aktif!" : "Beli ≥5 Paket: Diskon -10%";
+        }
+
+        const card = document.createElement("div");
+        card.className = "material-card";
+        card.innerHTML = `
+          <div>
+            <div class="material-top">
+              <div class="material-icon">${item.emoji}</div>
+              <div>
+                <div style="font-weight:800; font-size:1.03rem;">${item.name}</div>
+                <div style="font-size:0.84rem; color:var(--text-muted);">
+                  Satuan: <strong>${formatRupiah(activeUnitPrice)}</strong> / paket
+                  ${item.id === "sugar" ? `<span style="text-decoration:line-through; color:#999;">Rp36.000</span>` : ""}
+                </div>
+                <span class="badge-tag" style="margin-top:4px; margin-bottom:0; font-size:0.74rem;">${badgeText}</span>
+              </div>
+            </div>
+          </div>
+
+          <div>
+            <div class="qty-controls">
+              <button class="btn btn-secondary btn-sm" onclick="changePackQty('${item.id}', -1)" aria-label="Kurangi ${item.name}">−</button>
+              <div class="qty-value" id="packQty-${item.id}">${currentQty} Paket</div>
+              <button class="btn btn-primary btn-sm" onclick="changePackQty('${item.id}', 1)" aria-label="Tambah ${item.name}">+</button>
+            </div>
+            <div style="display:flex; justify-content:space-between; font-size:0.86rem; margin-top:8px; font-weight:700;">
+              <span>Subtotal:</span>
+              <span id="packSub-${item.id}">${formatRupiah(subtotal)}</span>
+            </div>
+          </div>
+        `;
+        container.appendChild(card);
+      });
+    }
+
+    function changePackQty(materialId, delta) {
+      const currentQty = gameState.packs[materialId] || 0;
+      const nextQty = currentQty + delta;
+      if (nextQty < 0) return;
+
+      if (delta > 0) {
+        const candidatePacks = { ...gameState.packs, [materialId]: nextQty };
+        const { totalCost } = calculatePurchaseTotals(candidatePacks);
+        if (totalCost > gameState.initialCapital) {
+          showToast("Modal tidak mencukupi! Maksimal belanja Rp1.000.000.", "error");
+          return;
+        }
+      }
+
+      gameState.packs[materialId] = nextQty;
+      renderMaterialsCatalog();
+      updatePurchasingUI();
+    }
+
+    function updatePurchasingUI() {
+      const { totalCost, maxCapacity } = calculatePurchaseTotals(gameState.packs);
+      const remaining = gameState.initialCapital - totalCost;
+      gameState.materialPurchaseCost = totalCost;
+      gameState.cash = remaining;
+
+      document.getElementById("purchaseTotalDisplay").textContent = formatRupiah(totalCost);
+      document.getElementById("purchaseRemainingDisplay").textContent = formatRupiah(remaining);
+      document.getElementById("purchaseCapacityDisplay").textContent = maxCapacity + " Gelas";
+
+      const noteEl = document.getElementById("purchaseConsequenceNote");
+      if (totalCost === 0) {
+        noteEl.textContent = "Belum ada bahan baku yang dibeli. Tambahkan paket bahan untuk membangun kapasitas produksi.";
+      } else if (maxCapacity === 0) {
+        noteEl.textContent = `Kamu sudah belanja ${formatRupiah(totalCost)}, namun kapasitas produksi masih 0 gelas karena ada bahan yang belum dibeli (0 paket).`;
+      } else {
+        const bulkItems = MATERIALS_CATALOG
+          .filter((m) => m.bulkEligible && gameState.packs[m.id] >= BULK_MIN_PACKS)
+          .map((m) => m.name);
+        const bulkText = bulkItems.length > 0 ? ` Diskon grosir 10% berlaku untuk ${bulkItems.join(" & ")}.` : "";
+        noteEl.textContent = `Total belanja ${formatRupiah(totalCost)} dengan sisa kas ${formatRupiah(remaining)}. Kapasitas produksi maksimal saat ini: ${maxCapacity} gelas.${bulkText}`;
+      }
+
+      updateTopHud();
+    }
+
+    function confirmPurchasingAndGoProduction() {
+      const { totalCost, maxCapacity } = calculatePurchaseTotals(gameState.packs);
+      if (totalCost > gameState.initialCapital) {
+        showToast("Total belanja melebihi modal awal Rp1.000.000!", "error");
+        return;
+      }
+      if (maxCapacity <= 0) {
+        showToast("Beli minimal 1 paket untuk setiap jenis bahan agar bisa memproduksi Fresh Tea!", "error");
+        return;
+      }
+
+      // Reset production & sales state if player revisits purchasing
+      gameState.producedQty = 0;
+      gameState.operationalCost = 0;
+      gameState.stockCups = 0;
+      gameState.soldCups = 0;
+      gameState.totalRevenue = 0;
+      gameState.successfulTransactions = 0;
+      gameState.failedTransactions = 0;
+      gameState.currentCustomerIndex = 0;
+      gameState.customerAnswered = false;
+      gameState.customerHistory = [];
+      gameState.cash = gameState.initialCapital - totalCost;
+      gameState.materialPurchaseCost = totalCost;
+
+      document.getElementById("productionBanner").classList.remove("show");
+      document.getElementById("btnStartSales").disabled = true;
+
+      prepareProductionScreen();
+      showScreen("screen-production");
+      showToast("Pembelian bahan baku tersimpan! Tentukan jumlah produksi.", "success");
+    }
+
+    // =========================================================================
+    // PRODUCTION LOGIC
+    // =========================================================================
+    function getMaxAffordableProduction() {
+      const { maxCapacity } = calculatePurchaseTotals(gameState.packs);
+      const maxByCash = Math.floor(gameState.cash / OP_COST_PER_CUP);
+      return Math.max(0, Math.min(maxCapacity, maxByCash));
+    }
+
+    function prepareProductionScreen() {
+      const { maxCapacity } = calculatePurchaseTotals(gameState.packs);
+      const maxAffordable = getMaxAffordableProduction();
+
+      const breakdownEl = document.getElementById("stockBreakdownList");
+      breakdownEl.innerHTML = MATERIALS_CATALOG.map((m) => {
+        const q = gameState.packs[m.id] || 0;
+        return `<div>• ${m.unitLabel}: <strong>${q} paket</strong> (${q * CUPS_PER_PACK} gelas)</div>`;
+      }).join("");
+
+      document.getElementById("prodMaterialCostDisplay").textContent = formatRupiah(gameState.materialPurchaseCost);
+      document.getElementById("prodCashBeforeOpsDisplay").textContent = formatRupiah(gameState.cash);
+      document.getElementById("prodMaxCapacityDisplay").textContent = maxCapacity + " Gelas";
+
+      const slider = document.getElementById("productionSlider");
+      slider.min = 0;
+      slider.max = maxAffordable;
+
+      const defaultVal = maxAffordable > 0 ? Math.min(maxAffordable, Math.max(1, Math.round(maxAffordable * 0.5))) : 0;
+      slider.value = defaultVal;
+
+      const quickContainer = document.getElementById("quickProdButtons");
+      const presets = [
+        { label: "0", val: 0 },
+        { label: "25%", val: Math.floor(maxAffordable * 0.25) },
+        { label: "50%", val: Math.floor(maxAffordable * 0.5) },
+        { label: "75%", val: Math.floor(maxAffordable * 0.75) },
+        { label: "Maks (" + maxAffordable + ")", val: maxAffordable }
+      ];
+      quickContainer.innerHTML = presets
+        .map((p) => `<button type="button" class="btn btn-secondary btn-sm" onclick="setProductionSlider(${p.val})">${p.label}</button>`)
+        .join("");
+
+      onProductionSliderChange(defaultVal);
+    }
+
+    function setProductionSlider(val) {
+      const slider = document.getElementById("productionSlider");
+      const clamped = Math.max(Number(slider.min), Math.min(Number(slider.max), Number(val)));
+      slider.value = clamped;
+      onProductionSliderChange(clamped);
+    }
+
+    function onProductionSliderChange(val) {
+      const qty = Number(val) || 0;
+      const { maxCapacity } = calculatePurchaseTotals(gameState.packs);
+      const opsCost = qty * OP_COST_PER_CUP;
+      const avgMatPerCup = qty > 0 ? Math.round(gameState.materialPurchaseCost / Math.max(1, maxCapacity)) : 0;
+      const cashAfter = gameState.cash - opsCost;
+      const remCap = Math.max(0, maxCapacity - qty);
+
+      document.getElementById("productionTargetBadge").textContent = qty + " Gelas";
+      document.getElementById("prodOpsCostDisplay").textContent = formatRupiah(opsCost);
+      document.getElementById("prodUnitMaterialDisplay").textContent = formatRupiah(avgMatPerCup) + " / gelas";
+      document.getElementById("prodCashAfterDisplay").textContent = formatRupiah(cashAfter);
+      document.getElementById("prodRemainingCapDisplay").textContent = remCap + " Gelas";
+    }
+
+    function executeProduction() {
+      const qty = Number(document.getElementById("productionSlider").value) || 0;
+      const maxAffordable = getMaxAffordableProduction();
+
+      if (qty <= 0) {
+        showToast("Pilih jumlah produksi minimal 1 gelas sebelum menekan PRODUCE.", "error");
+        return;
+      }
+      if (qty > maxAffordable) {
+        showToast("Jumlah produksi melebihi kapasitas bahan atau sisa kas operasional!", "error");
+        return;
+      }
+
+      const opsCost = qty * OP_COST_PER_CUP;
+      gameState.producedQty = qty;
+      gameState.operationalCost = opsCost;
+      gameState.stockCups = qty;
+      gameState.cash = gameState.cash - opsCost;
+
+      // Kurangi persediaan paket secara proporsional (pembulatan ke atas untuk paket terpakai)
+      const packsUsedEach = Math.ceil(qty / CUPS_PER_PACK);
+      MATERIALS_CATALOG.forEach((m) => {
+        gameState.packs[m.id] = Math.max(0, (gameState.packs[m.id] || 0) - packsUsedEach);
+      });
+
+      document.getElementById("productionOwnerAvatar").innerHTML = getOwnerSVG("happy", 136);
+      document.getElementById("productionBannerText").textContent =
+        `Produksi selesai! ${qty} gelas Fresh Tea berhasil dibuat (Biaya operasional ${formatRupiah(opsCost)}). Stok siap dijual!`;
+      document.getElementById("productionBanner").classList.add("show");
+      document.getElementById("btnStartSales").disabled = false;
+
+      updateTopHud();
+      showToast(`${qty} gelas Fresh Tea siap dijual!`, "success");
+    }
+
+    function startSalesPhase() {
+      if (gameState.producedQty <= 0) {
+        showToast("Tekan tombol PRODUCE terlebih dahulu untuk membuat stok Fresh Tea!", "error");
+        return;
+      }
+      gameState.currentCustomerIndex = 0;
+      gameState.customerAnswered = false;
+      renderCustomerStage();
+      showScreen("screen-sales");
+    }
+
+    // =========================================================================
+    // SALES PHASE (15 CUSTOMERS)
+    // =========================================================================
+    function renderCustomerStage() {
+      const idx = gameState.currentCustomerIndex;
+      const cust = CUSTOMERS_DATA[idx];
+      gameState.customerAnswered = false;
+
+      document.getElementById("customerCounterLabel").textContent = `PELANGGAN ${idx + 1}/15`;
+      document.getElementById("salesSummaryMini").textContent =
+        `Berhasil: ${gameState.successfulTransactions} transaksi | Terjual: ${gameState.soldCups} gelas | Stok: ${gameState.stockCups} gelas`;
+
+      const pct = Math.round(((idx + 1) / CUSTOMERS_DATA.length) * 100);
+      document.getElementById("salesProgressBar").style.width = pct + "%";
+
+      document.getElementById("customerAvatarBox").innerHTML = getCustomerSVG(cust.style, 82);
+      document.getElementById("customerRoleBadge").textContent = cust.role;
+      document.getElementById("customerNameHeading").textContent = `Pelanggan ${cust.id} – ${cust.name}`;
+      document.getElementById("customerProfileText").textContent = cust.profile;
+      document.getElementById("customerQtyChip").textContent = `Kebutuhan: ${cust.qty} Gelas`;
+      document.getElementById("customerBudgetChip").textContent = cust.budgetNote;
+      document.getElementById("customerStockChip").textContent = `Stok Toko: ${gameState.stockCups} Gelas`;
+      document.getElementById("customerSituationBubble").textContent = `"${cust.situation}"`;
+
+      document.getElementById("salesOwnerAvatar").innerHTML = getOwnerSVG("welcome", 132);
+      document.getElementById("salesOwnerSpeech").textContent =
+        `"${cust.name} datang dengan kebutuhan ${cust.qty} gelas. Pilih keputusan yang paling tepat!"`;
+
+      const feedbackBox = document.getElementById("customerFeedbackBox");
+      feedbackBox.className = "feedback-box";
+      feedbackBox.style.display = "none";
+
+      const choicesContainer = document.getElementById("customerChoicesContainer");
+      choicesContainer.innerHTML = "";
+
+      cust.choices.forEach((choice, cIdx) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "choice-btn";
+        btn.innerHTML = `
+          <span><strong>Opsi ${cIdx + 1}:</strong> ${choice.label}</span>
+          <span>→</span>
+        `;
+        btn.onclick = () => handleCustomerChoice(cust, choice, btn);
+        choicesContainer.appendChild(btn);
+      });
+
+      updateTopHud();
+    }
+
+    function handleCustomerChoice(cust, choice, clickedBtn) {
+      if (gameState.customerAnswered) return;
+      gameState.customerAnswered = true;
+
+      // Disable all choice buttons
+      const allBtns = document.querySelectorAll("#customerChoicesContainer .choice-btn");
+      allBtns.forEach((b) => (b.disabled = true));
+      clickedBtn.classList.add("selected-choice");
+
+      const feedbackBox = document.getElementById("customerFeedbackBox");
+      const titleEl = document.getElementById("feedbackTitle");
+      const detailEl = document.getElementById("feedbackDetail");
+      const statsEl = document.getElementById("feedbackStats");
+      const nextBtn = document.getElementById("btnNextCustomer");
+
+      let transactionSuccess = false;
+      let soldThisTurn = 0;
+      let earnedThisTurn = 0;
+      let finalNote = choice.consequence;
+
+      if (choice.success) {
+        if (gameState.stockCups >= choice.soldQty && choice.soldQty > 0) {
+          transactionSuccess = true;
+          soldThisTurn = choice.soldQty;
+          earnedThisTurn = soldThisTurn * choice.unitPrice;
+
+          gameState.stockCups -= soldThisTurn;
+          gameState.soldCups += soldThisTurn;
+          gameState.totalRevenue += earnedThisTurn;
+          gameState.cash += earnedThisTurn;
+          gameState.successfulTransactions += 1;
+
+          if (choice.unitPrice < NORMAL_PRICE) {
+            gameState.lastDecisionMetrics.hadDiscount = true;
+            if (choice.unitPrice <= 4500) {
+              gameState.lastDecisionMetrics.lowMarginDiscountCount += 1;
+            }
+          }
+
+          document.getElementById("salesOwnerAvatar").innerHTML = getOwnerSVG("happy", 132);
+          document.getElementById("salesOwnerSpeech").textContent = `"Transaksi berhasil! Terima kasih sudah belanja di Fresh Tea."`;
+        } else {
+          // Stok tidak mencukupi
+          transactionSuccess = false;
+          soldThisTurn = 0;
+          earnedThisTurn = 0;
+          gameState.failedTransactions += 1;
+          gameState.lastDecisionMetrics.rejectedDueToStock = true;
+          finalNote = `Stok Fresh Tea hanya tersisa ${gameState.stockCups} gelas (butuh ${choice.soldQty} gelas). Pesanan tidak dapat dipaksakan sehingga transaksi gagal.`;
+
+          document.getElementById("salesOwnerAvatar").innerHTML = getOwnerSVG("sad", 132);
+          document.getElementById("salesOwnerSpeech").textContent = `"Maaf, stok kita tidak cukup untuk memenuhi pesanan ini."`;
+        }
+      } else {
+        transactionSuccess = false;
+        soldThisTurn = 0;
+        earnedThisTurn = 0;
+        gameState.failedTransactions += 1;
+        gameState.lastDecisionMetrics.rejectedByChoice = true;
+
+        document.getElementById("salesOwnerAvatar").innerHTML = getOwnerSVG("thinking", 132);
+        document.getElementById("salesOwnerSpeech").textContent = `"Hmm, keputusan ini membuat pelanggan batal membeli."`;
+      }
+
+      gameState.customerHistory.push({
+        customerName: cust.name,
+        choiceLabel: choice.label,
+        success: transactionSuccess,
+        soldQty: soldThisTurn,
+        revenue: earnedThisTurn
+      });
+
+      feedbackBox.style.display = "block";
+      feedbackBox.className = "feedback-box show " + (transactionSuccess ? "success" : "fail");
+
+      titleEl.textContent = transactionSuccess
+        ? `✅ Transaksi Berhasil (${choice.tag})`
+        : `❌ Transaksi Tidak Berhasil (${choice.tag})`;
+      detailEl.textContent = finalNote;
+      statsEl.textContent =
+        `Terjual: ${soldThisTurn} gelas | Pendapatan: ${formatRupiah(earnedThisTurn)} | Sisa Stok: ${gameState.stockCups} gelas`;
+
+      if (gameState.currentCustomerIndex === CUSTOMERS_DATA.length - 1) {
+        nextBtn.textContent = "LIHAT HASIL AKHIR →";
+      } else {
+        nextBtn.textContent = "NEXT CUSTOMER →";
+      }
+
+      document.getElementById("customerStockChip").textContent = `Stok Toko: ${gameState.stockCups} Gelas`;
+      document.getElementById("salesSummaryMini").textContent =
+        `Berhasil: ${gameState.successfulTransactions} transaksi | Terjual: ${gameState.soldCups} gelas | Stok: ${gameState.stockCups} gelas`;
+
+      updateTopHud();
+      showToast(
+        transactionSuccess ? `Berhasil terjual ${soldThisTurn} gelas (+${formatRupiah(earnedThisTurn)})` : "Transaksi tidak menghasilkan pendapatan.",
+        transactionSuccess ? "success" : "error"
+      );
+    }
+
+    function handleNextCustomer() {
+      if (!gameState.customerAnswered) {
+        showToast("Pilih salah satu keputusan terlebih dahulu!", "error");
+        return;
+      }
+
+      if (gameState.currentCustomerIndex < CUSTOMERS_DATA.length - 1) {
+        gameState.currentCustomerIndex += 1;
+        renderCustomerStage();
+      } else {
+        showToast("Seluruh 15 pelanggan telah dilayani! Menyiapkan Laporan Akhir...", "success");
+        buildFinalReport();
+        showScreen("screen-report");
+      }
+    }
+
+    // =========================================================================
+    // FINAL BUSINESS REPORT
+    // =========================================================================
+    function buildFinalReport() {
+      const initialCap = gameState.initialCapital;
+      const matCost = gameState.materialPurchaseCost;
+      const opsCost = gameState.operationalCost;
+      const totalPeriodCost = matCost + opsCost;
+      const produced = gameState.producedQty;
+      const sold = gameState.soldCups;
+      const remainingStock = gameState.stockCups;
+      const successTx = gameState.successfulTransactions;
+      const revenue = gameState.totalRevenue;
+      const netProfit = revenue - totalPeriodCost;
+
+      let statusKey = "BREAK EVEN";
+      let statusClass = "status-break-even";
+      let ownerPose = "thinking";
+
+      if (netProfit >= 100000) {
+        statusKey = "HIGH PROFIT";
+        statusClass = "status-high-profit";
+        ownerPose = "happy";
+      } else if (netProfit > 0) {
+        statusKey = "PROFIT";
+        statusClass = "status-profit";
+        ownerPose = "happy";
+      } else if (netProfit === 0) {
+        statusKey = "BREAK EVEN";
+        statusClass = "status-break-even";
+        ownerPose = "thinking";
+      } else {
+        statusKey = "LOSS";
+        statusClass = "status-loss";
+        ownerPose = "sad";
+      }
+
+      document.getElementById("reportOwnerAvatar").innerHTML = getOwnerSVG(ownerPose, 90);
+      const banner = document.getElementById("reportStatusBanner");
+      banner.className = "status-banner " + statusClass;
+      document.getElementById("reportStatusTitle").textContent = statusKey;
+      document.getElementById("reportNetProfitBig").textContent = formatRupiah(netProfit);
+
+      // Bar chart comparison
+      const maxBarVal = Math.max(revenue, totalPeriodCost, 1);
+      const revPct = Math.min(100, Math.round((revenue / maxBarVal) * 100));
+      const costPct = Math.min(100, Math.round((totalPeriodCost / maxBarVal) * 100));
+      document.getElementById("chartRevLabel").textContent = formatRupiah(revenue);
+      document.getElementById("chartCostLabel").textContent = formatRupiah(totalPeriodCost);
+      document.getElementById("chartRevBar").style.width = revPct + "%";
+      document.getElementById("chartCostBar").style.width = costPct + "%";
+
+      const marginDisplay =
+        revenue > 0 ? ((netProfit / revenue) * 100).toFixed(1) + "%" : "Tidak dihitung (Pendapatan Rp0)";
+
+      const rows = [
+        ["1. Modal Awal", formatRupiah(initialCap)],
+        ["2. Total Pembelian Bahan Baku", formatRupiah(matCost)],
+        ["3. Biaya Operasional (Rp500 × " + produced + " gelas)", formatRupiah(opsCost)],
+        ["4. Total Biaya Periode", formatRupiah(totalPeriodCost)],
+        ["5. Jumlah Produksi", produced + " Gelas"],
+        ["6. Jumlah Produk Terjual", sold + " Gelas"],
+        ["7. Sisa Stok", remainingStock + " Gelas"],
+        ["8. Jumlah Transaksi Berhasil", successTx + " dari 15 Pelanggan"],
+        ["9. Total Pendapatan", formatRupiah(revenue)],
+        ["10. Laba atau Rugi", formatRupiah(netProfit)],
+        ["11. Margin Keuntungan", marginDisplay]
+      ];
+
+      document.getElementById("reportTableBody").innerHTML = rows
+        .map(([label, val]) => `<tr><td>${label}</td><td>${val}</td></tr>`)
+        .join("");
+
+      // Automated Evaluation
+      const evals = [];
+      if (remainingStock >= Math.max(5, Math.floor(produced * 0.4))) {
+        evals.push("Sisa stok cukup banyak (" + remainingStock + " gelas). Pada periode berikutnya, sesuaikan jumlah produksi dengan perkiraan permintaan agar biaya operasional tidak terbuang.");
+      }
+      if (gameState.failedTransactions >= 5) {
+        evals.push("Terdapat " + gameState.failedTransactions + " transaksi yang tidak berhasil. Perhatikan komunikasi pelayanan, kecepatan merespons, dan penawaran yang sesuai kebutuhan pelanggan.");
+      }
+      if (gameState.lastDecisionMetrics.lowMarginDiscountCount > 0) {
+        evals.push("Kamu sempat memberikan diskon cukup besar pada beberapa transaksi. Diskon meningkatkan daya tarik sesaat, tetapi potongan harga terlalu dalam dapat menggerus laba.");
+      }
+      if (sold >= 10 && netProfit <= 50000) {
+        evals.push("Volume penjualan cukup tinggi (" + sold + " gelas), namun laba relatif kecil. Hal ini menunjukkan pentingnya mengendalikan biaya pembelian bahan, biaya operasional, dan strategi harga.");
+      }
+      if (gameState.lastDecisionMetrics.rejectedDueToStock) {
+        evals.push("Ada pelanggan yang gagal terlayani karena stok tidak mencukupi. Perencanaan pembelian bahan dan produksi yang tepat sangat penting saat menghadapi pesanan kelompok.");
+      }
+      if (netProfit > 0) {
+        evals.push("Usaha Fresh Tea berhasil mencetak keuntungan (" + formatRupiah(netProfit) + "). Strategi pengelolaan biaya dan interaksi pelangganmu sudah berjalan cukup baik!");
+      } else if (netProfit < 0) {
+        evals.push("Usaha mengalami kerugian (" + formatRupiah(netProfit) + "). Evaluasi kembali total biaya bahan baku, jumlah produksi, strategi diskon, serta rasio transaksi berhasil.");
+      } else {
+        evals.push("Usaha berada pada titik impas (Break Even). Tingkatkan efisiensi biaya atau optimalisasi harga jual untuk meraih laba positif.");
+      }
+
+      document.getElementById("reportEvaluationsList").innerHTML = evals.map((e) => `<li>${e}</li>`).join("");
+
+      document.getElementById("reportClosingMessage").textContent =
+        `"Selamat! Kamu telah menyelesaikan simulasi bisnis Fresh Tea. Ingat, menjadi pengusaha bukan hanya tentang mendapatkan banyak penjualan, tetapi juga bagaimana mengelola biaya, memahami pelanggan, dan mengambil keputusan yang tepat."`;
+    }
+
+    // =========================================================================
+    // GOOGLE SITES EMBED HELPER & SANDBOX-SAFE PRINT/SAVE REPORT
+    // =========================================================================
+    function openEmbedModal() {
+      const modalTitle = document.getElementById("modalTitle");
+      const modalBody = document.getElementById("modalBody");
+      modalTitle.textContent = "🌐 Panduan Semat di Google Sites";
+
+      const sampleEmbedSnippet = `<iframe src="TEMPEL_LINK_FILE_HTML_ANDA_DI_SINI" width="100%" height="780" style="border:0; border-radius:16px;" allowfullscreen></iframe>`;
+
+      modalBody.innerHTML = `
+        <p style="font-size:0.92rem; margin-bottom:10px;">
+          Untuk menampilkan <strong>MARKET RUSH</strong> di <strong>Google Sites</strong>:
+        </p>
+        <ol style="padding-left:18px; font-size:0.9rem; display:grid; gap:6px; margin-bottom:12px;">
+          <li>Simpan kode lengkap ini sebagai file <code>market-rush.html</code> lalu unggah ke hosting statis/Google Drive/GitHub Pages, atau salin kode HTML penuh ke fitur <strong>Embed Code</strong> bila ukuran sesuai.</li>
+          <li>Di Google Sites, buka menu <strong>Insert (Sisipkan) → Embed (Sematkan) → Embed Code / By URL</strong>.</li>
+          <li>Atur tinggi bingkai sekitar <code>760px–820px</code> agar tampilan simulasi nyaman dilihat di laptop maupun HP.</li>
+        </ol>
+        <textarea class="code-area" id="embedSnippetArea" readonly>${sampleEmbedSnippet}</textarea>
+        <div style="display:flex; gap:10px; flex-wrap:wrap;">
+          <button class="btn btn-primary btn-sm" onclick="copyTextFromTextarea('embedSnippetArea')">Salin Cuplikan Embed</button>
+          <button class="btn btn-secondary btn-sm" onclick="closeInfoModal()">Selesai</button>
+        </div>
+      `;
+      document.getElementById("infoModal").classList.add("open");
+    }
+
+    function openPrintOrSaveReportModal() {
+      const modalTitle = document.getElementById("modalTitle");
+      const modalBody = document.getElementById("modalBody");
+      modalTitle.textContent = "🖨 Cetak & Simpan Laporan Akhir";
+
+      const netProfit = gameState.totalRevenue - (gameState.materialPurchaseCost + gameState.operationalCost);
+      const summaryText = [
+        "LAPORAN HASIL USAHA - MARKET RUSH (FRESH TEA)",
+        "---------------------------------------------",
+        "Modal Awal              : " + formatRupiah(gameState.initialCapital),
+        "Total Pembelian Bahan   : " + formatRupiah(gameState.materialPurchaseCost),
+        "Biaya Operasional       : " + formatRupiah(gameState.operationalCost),
+        "Total Biaya Periode     : " + formatRupiah(gameState.materialPurchaseCost + gameState.operationalCost),
+        "Jumlah Produksi         : " + gameState.producedQty + " Gelas",
+        "Jumlah Produk Terjual   : " + gameState.soldCups + " Gelas",
+        "Sisa Stok               : " + gameState.stockCups + " Gelas",
+        "Transaksi Berhasil      : " + gameState.successfulTransactions + " / 15",
+        "Total Pendapatan        : " + formatRupiah(gameState.totalRevenue),
+        "Laba / Rugi             : " + formatRupiah(netProfit)
+      ].join("\n");
+
+      modalBody.innerHTML = `
+        <p style="font-size:0.9rem; margin-bottom:8px;">
+          Gunakan tombol <strong>Cetak Halaman</strong> di bawah, atau salin/unduh ringkasan laporan (aman juga untuk tampilan Google Sites).
+        </p>
+        <textarea class="code-area" id="reportSummaryArea" readonly>${summaryText}</textarea>
+        <div style="display:flex; gap:10px; flex-wrap:wrap;">
+          <button class="btn btn-orange btn-sm" onclick="triggerSafePrint()">🖨 Cetak Halaman</button>
+          <button class="btn btn-primary btn-sm" onclick="copyTextFromTextarea('reportSummaryArea')">📋 Salin Ringkasan</button>
+          <button class="btn btn-secondary btn-sm" onclick="downloadReportTxt()">⬇ Unduh (.txt)</button>
+        </div>
+      `;
+      document.getElementById("infoModal").classList.add("open");
+    }
+
+    function triggerSafePrint() {
+      try {
+        window.print();
+      } catch (err) {
+        showToast("Gunakan fitur salin/unduh laporan jika cetak diblokir oleh iframe.", "info");
+      }
+    }
+
+    function copyTextFromTextarea(textareaId) {
+      const el = document.getElementById(textareaId);
+      if (!el) return;
+      el.select();
+      el.setSelectionRange(0, el.value.length);
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(el.value).catch(() => {});
+        }
+        document.execCommand("copy");
+        showToast("Berhasil disalin ke papan klip!", "success");
+      } catch (e) {
+        showToast("Pilih teks lalu tekan Ctrl+C / Cmd+C untuk menyalin.", "info");
+      }
+    }
+
+    function downloadReportTxt() {
+      const el = document.getElementById("reportSummaryArea");
+      const content = el ? el.value : "Laporan MARKET RUSH";
+      const blob = new Blob([content], { type: "text/plain;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "laporan-market-rush.txt";
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast("File laporan (.txt) berhasil diunduh!", "success");
+    }
+
+    function closeInfoModal() {
+      document.getElementById("infoModal").classList.remove("open");
+    }
+
+    // =========================================================================
+    // INITIALIZATION
+    // =========================================================================
+    window.addEventListener("DOMContentLoaded", () => {
+      resetGameState();
+      showScreen("screen-menu");
+    });
+  </script>
+</body>
+</html>
